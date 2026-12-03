@@ -19,10 +19,10 @@
 | **CAD-005** | Conveyor Side Guide Bracket | 88.50% | **100.00%** | 3 / 3 | 1 | **PASSED** |
 | **CAD-006** | Stepped Shaft with Keyway | 45.92% | **100.00%** | 3 / 3 | 1 | **PASSED** |
 | **CAD-007** | Circular Flange Plate | 58.89% | **100.00%** | 3 / 3 | 1 | **PASSED** |
-| **CAD-008** | Conveyor Support Frame | 63.00% | 63.00% | 0 / 3 | 1 | FAILED |
+| **CAD-008** | Conveyor Support Frame | 63.00% | **74.82%** | 0 / 3 | 16 | PARTIAL |
 | **CAD-009** | Pillow Block Bearing Support | 10.00% | **100.00%** | 3 / 3 | 1 | **PASSED** |
 | **CAD-010** | Conveyor Drive Assembly | 50.92% | **93.79%** | 0 / 3 | 6 | PARTIAL (Envelope) |
-| **OVERALL** | **10 Standardized Tests (30 Runs)** | **53.26%** | **92.85%** | **7 / 10 (21/30)** | — | **+39.59% Gain** |
+| **OVERALL** | **10 Standardized Tests (30 Runs)** | **53.26%** | **94.03%** | **7 / 10 (21/30)** | — | **+40.77% Gain** |
 
 ---
 

@@ -10,79 +10,51 @@
     {
       "test_id": "CAD-002",
       "attempt": "attempt-01",
-      "duration_ms": 38898.36,
-      "pipeline_success": false,
+      "duration_ms": 15379.13,
+      "pipeline_success": true,
       "preview_generated": true,
       "occ_inspection": {
         "step_reimport_ok": true,
         "brep_valid": true,
-        "volume_mm3": 45471.834,
-        "surface_area_mm2": 19169.971,
+        "volume_mm3": 35214.602,
+        "surface_area_mm2": 16074.889,
         "bounding_box": {
-          "size_x": 100.0,
+          "size_x": 80.0,
           "size_y": 40.0,
-          "size_z": 80.0,
+          "size_z": 100.0,
           "min": [
             0.0,
-            -20.0,
+            -40.0,
             0.0
           ],
           "max": [
-            100.0,
-            20.0,
-            80.0
+            80.0,
+            0.0,
+            100.0
           ]
         },
         "solid_count": 1,
         "shell_count": 1,
-        "face_count": 18,
-        "edge_count": 63,
+        "face_count": 9,
+        "edge_count": 21,
         "cylindrical_faces": [
           {
-            "radius_mm": 4.5,
-            "diameter_mm": 9.0,
+            "radius_mm": 5.0,
+            "diameter_mm": 10.0,
             "origin": [
+              10.0,
               0.0,
-              0.0,
-              52.0
+              10.0
             ],
             "axis": [
-              1.0,
               0.0,
+              -1.0,
               0.0
-            ]
-          },
-          {
-            "radius_mm": 4.5,
-            "diameter_mm": 9.0,
-            "origin": [
-              68.0,
-              0.0,
-              0.0
-            ],
-            "axis": [
-              -0.0,
-              -0.0,
-              1.0
-            ]
-          },
-          {
-            "radius_mm": 4.5,
-            "diameter_mm": 9.0,
-            "origin": [
-              52.0,
-              0.0,
-              0.0
-            ],
-            "axis": [
-              -0.0,
-              -0.0,
-              1.0
             ]
           }
         ],
         "detected_cyl_radii_mm": [
-          4.5
+          5.0
         ]
       },
       "score": {
@@ -110,84 +82,56 @@
           "Missing/incorrect feature: expected >=4x \u00d83.0mm, found 0 unique"
         ]
       },
-      "error": "TypeError: extrude() got an unexpected keyword argument 'center'\nTraceback (most recent call last):\n  File \"/Users/admin/Desktop/CAD/app/pipeline.py\", line 56, in run\n    solid_obj, validation = cad_engine.generate_from_plan(\n                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/admin/Desktop/CAD/app/cad_engine.py\", line 199, in generate_from_plan\n    solid_obj = self._execute_python_script(plan.python_script)\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/admin/Desktop/CAD/app/cad_engine.py\", line 597, in _execute_python_script\n    exec(code, global_scope, local_scope)\n  File \"<string>\", line 28, in <module>\nTypeError: extrude() got an unexpected keyword argument 'center'\n"
+      "error": null
     },
     {
       "test_id": "CAD-002",
       "attempt": "attempt-02",
-      "duration_ms": 38108.3,
-      "pipeline_success": false,
+      "duration_ms": 15066.73,
+      "pipeline_success": true,
       "preview_generated": true,
       "occ_inspection": {
         "step_reimport_ok": true,
         "brep_valid": true,
-        "volume_mm3": 45471.834,
-        "surface_area_mm2": 19169.971,
+        "volume_mm3": 35214.602,
+        "surface_area_mm2": 16074.889,
         "bounding_box": {
-          "size_x": 100.0,
+          "size_x": 80.0,
           "size_y": 40.0,
-          "size_z": 80.0,
+          "size_z": 100.0,
           "min": [
             0.0,
-            -20.0,
+            -40.0,
             0.0
           ],
           "max": [
-            100.0,
-            20.0,
-            80.0
+            80.0,
+            0.0,
+            100.0
           ]
         },
         "solid_count": 1,
         "shell_count": 1,
-        "face_count": 18,
-        "edge_count": 63,
+        "face_count": 9,
+        "edge_count": 21,
         "cylindrical_faces": [
           {
-            "radius_mm": 4.5,
-            "diameter_mm": 9.0,
+            "radius_mm": 5.0,
+            "diameter_mm": 10.0,
             "origin": [
+              10.0,
               0.0,
-              0.0,
-              52.0
+              10.0
             ],
             "axis": [
-              1.0,
               0.0,
+              -1.0,
               0.0
-            ]
-          },
-          {
-            "radius_mm": 4.5,
-            "diameter_mm": 9.0,
-            "origin": [
-              68.0,
-              0.0,
-              0.0
-            ],
-            "axis": [
-              -0.0,
-              -0.0,
-              1.0
-            ]
-          },
-          {
-            "radius_mm": 4.5,
-            "diameter_mm": 9.0,
-            "origin": [
-              52.0,
-              0.0,
-              0.0
-            ],
-            "axis": [
-              -0.0,
-              -0.0,
-              1.0
             ]
           }
         ],
         "detected_cyl_radii_mm": [
-          4.5
+          5.0
         ]
       },
       "score": {
@@ -215,84 +159,56 @@
           "Missing/incorrect feature: expected >=4x \u00d83.0mm, found 0 unique"
         ]
       },
-      "error": "TypeError: extrude() got an unexpected keyword argument 'center'\nTraceback (most recent call last):\n  File \"/Users/admin/Desktop/CAD/app/pipeline.py\", line 56, in run\n    solid_obj, validation = cad_engine.generate_from_plan(\n                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/admin/Desktop/CAD/app/cad_engine.py\", line 199, in generate_from_plan\n    solid_obj = self._execute_python_script(plan.python_script)\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/admin/Desktop/CAD/app/cad_engine.py\", line 597, in _execute_python_script\n    exec(code, global_scope, local_scope)\n  File \"<string>\", line 28, in <module>\nTypeError: extrude() got an unexpected keyword argument 'center'\n"
+      "error": null
     },
     {
       "test_id": "CAD-002",
       "attempt": "attempt-03",
-      "duration_ms": 38529.24,
-      "pipeline_success": false,
+      "duration_ms": 15202.74,
+      "pipeline_success": true,
       "preview_generated": true,
       "occ_inspection": {
         "step_reimport_ok": true,
         "brep_valid": true,
-        "volume_mm3": 45471.834,
-        "surface_area_mm2": 19169.971,
+        "volume_mm3": 35214.602,
+        "surface_area_mm2": 16074.889,
         "bounding_box": {
-          "size_x": 100.0,
+          "size_x": 80.0,
           "size_y": 40.0,
-          "size_z": 80.0,
+          "size_z": 100.0,
           "min": [
             0.0,
-            -20.0,
+            -40.0,
             0.0
           ],
           "max": [
-            100.0,
-            20.0,
-            80.0
+            80.0,
+            0.0,
+            100.0
           ]
         },
         "solid_count": 1,
         "shell_count": 1,
-        "face_count": 18,
-        "edge_count": 63,
+        "face_count": 9,
+        "edge_count": 21,
         "cylindrical_faces": [
           {
-            "radius_mm": 4.5,
-            "diameter_mm": 9.0,
+            "radius_mm": 5.0,
+            "diameter_mm": 10.0,
             "origin": [
+              10.0,
               0.0,
-              0.0,
-              52.0
+              10.0
             ],
             "axis": [
-              1.0,
               0.0,
+              -1.0,
               0.0
-            ]
-          },
-          {
-            "radius_mm": 4.5,
-            "diameter_mm": 9.0,
-            "origin": [
-              68.0,
-              0.0,
-              0.0
-            ],
-            "axis": [
-              -0.0,
-              -0.0,
-              1.0
-            ]
-          },
-          {
-            "radius_mm": 4.5,
-            "diameter_mm": 9.0,
-            "origin": [
-              52.0,
-              0.0,
-              0.0
-            ],
-            "axis": [
-              -0.0,
-              -0.0,
-              1.0
             ]
           }
         ],
         "detected_cyl_radii_mm": [
-          4.5
+          5.0
         ]
       },
       "score": {
@@ -320,7 +236,7 @@
           "Missing/incorrect feature: expected >=4x \u00d83.0mm, found 0 unique"
         ]
       },
-      "error": "TypeError: extrude() got an unexpected keyword argument 'center'\nTraceback (most recent call last):\n  File \"/Users/admin/Desktop/CAD/app/pipeline.py\", line 56, in run\n    solid_obj, validation = cad_engine.generate_from_plan(\n                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/admin/Desktop/CAD/app/cad_engine.py\", line 199, in generate_from_plan\n    solid_obj = self._execute_python_script(plan.python_script)\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/admin/Desktop/CAD/app/cad_engine.py\", line 597, in _execute_python_script\n    exec(code, global_scope, local_scope)\n  File \"<string>\", line 28, in <module>\nTypeError: extrude() got an unexpected keyword argument 'center'\n"
+      "error": null
     }
   ]
 }

@@ -1,16 +1,3 @@
 [CAD-002 attempt-01] Starting fresh generation...
-Pipeline error: TypeError: extrude() got an unexpected keyword argument 'center'
-Traceback (most recent call last):
-  File "/Users/admin/Desktop/CAD/app/pipeline.py", line 56, in run
-    solid_obj, validation = cad_engine.generate_from_plan(
-                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/Users/admin/Desktop/CAD/app/cad_engine.py", line 199, in generate_from_plan
-    solid_obj = self._execute_python_script(plan.python_script)
-                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/Users/admin/Desktop/CAD/app/cad_engine.py", line 597, in _execute_python_script
-    exec(code, global_scope, local_scope)
-  File "<string>", line 28, in <module>
-TypeError: extrude() got an unexpected keyword argument 'center'
-
-Duration: 38898.36 ms | Score: 75.0% | Passed: False
+Duration: 15379.13 ms | Score: 75.0% | Passed: False
 Critical failures: Missing/incorrect feature: expected >=4x Ø3.0mm, found 0 unique

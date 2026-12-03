@@ -14,10 +14,10 @@
     "horizontal_length": 80.0,
     "width": 40.0,
     "thickness": 5.0,
-    "bend_radius": 5.0,
     "hole_diameter": 3.0,
-    "clearance": 20.0
+    "clearance": 20.0,
+    "internal_radius": 5.0
   },
-  "shape_type": "mechanical_bracket",
+  "shape_type": "solid",
   "tool": "build123d.script"
 }

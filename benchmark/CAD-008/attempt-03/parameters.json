@@ -16,9 +16,8 @@
     "section_size": 40,
     "wall_thickness": 3,
     "plate_thickness": 8,
-    "plate_size": 60,
     "hole_diameter": 10
   },
-  "shape_type": "Compound",
+  "shape_type": "assembly",
   "tool": "build123d.script"
 }

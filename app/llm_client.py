@@ -21,6 +21,7 @@ RULES & CONVENTIONS:
    - Assembly of separate components: build each component in its own `with bd.BuildPart() as c1:`, position with `bd.Location((x, y, z))`, and combine with `model = bd.Compound(children=[c1.part, c2.part, ...])`.
    - 3D Primitives: `bd.Box(l, w, h)`, `bd.Cylinder(radius=r, height=h)`, `bd.Sphere(radius=r)`, `bd.Cone(bottom_radius=r1, top_radius=r2, height=h)`
    - 2D Sketches on Planes: `with bd.BuildSketch(bd.Plane.XY):`, `bd.Rectangle(w, h)`, `bd.Circle(radius=r)`, `bd.SlotOverall(width=w, height=h)`
+   - Custom 2D Profiles / L-Brackets: use `bd.Polygon([(0,0), (L,0), (L,t), (t,t), (t,H), (0,H)])` inside `with bd.BuildSketch(bd.Plane.XZ):` then `bd.extrude(amount=W, both=True)` (do NOT use `bd.Arc(..., center=...)` or `bd.Topology`). To fillet an internal corner edge, select edges with `part.edges().filter_by(bd.Axis.Y)` and check `e.center()` coordinates directly.
    - Extrusion: `bd.extrude(amount=d, both=True/False, mode=bd.Mode.ADD/SUBTRACT)`
    - Polar / Grid Holes:
      ```python
@@ -54,7 +55,8 @@ The previous CAD generation script failed to execute. Fix the syntax, variable d
 Ensure:
 1. Valid build123d syntax (`import build123d as bd`, `with bd.BuildPart() as part:`, `model = part.part`).
 2. Define all variables before use.
-3. Output strict JSON with keys: "explanation", "parameters", "shape_type", "python_code".
+3. `bd.extrude(...)` MUST be unindented OUTSIDE `with bd.BuildSketch(...):` (at the `with bd.BuildPart():` level).
+4. Output strict JSON with keys: "explanation", "parameters", "shape_type", "python_code".
 """
 
 def classify_prompt_intent(prompt: str, has_previous_code: bool = False) -> Tuple[bool, bool]:
