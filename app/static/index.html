@@ -268,6 +268,21 @@
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 4px;"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
               <span>Inventor .iam</span>
             </button>
+            <button id="btnCompareMode" class="tool-btn" title="Side-by-Side 2D Drawing vs 3D Model Comparison">Compare 2D/3D</button>
+          </div>
+        </div>
+
+        <!-- Side-by-Side 2D Drawing Comparison Pane (Hidden by default) -->
+        <div id="drawingComparePane" class="drawing-compare-pane" style="display: none;">
+          <div class="compare-header">
+            <span>Original 2D Engineering Drawing</span>
+            <button id="btnCloseCompare" class="btn-secondary" style="padding: 2px 6px; font-size: 10px;">Close</button>
+          </div>
+          <div class="compare-body">
+            <img id="compareDrawingImg" src="" alt="Original 2D Drawing" style="max-width: 100%; max-height: 100%; object-fit: contain; display: none;" />
+            <div id="compareDrawingPlaceholder" style="color: var(--text-muted); font-size: 12px; text-align: center; padding: 24px;">
+              Upload a 2D drawing in the <strong>2D Drawing</strong> tab to compare side-by-side with the generated 3D solid.
+            </div>
           </div>
         </div>
 
@@ -341,6 +356,8 @@
           <button class="tab-btn" data-tab="features">Features</button>
           <button class="tab-btn" data-tab="validation">Validation</button>
           <button class="tab-btn" data-tab="fea">FEA Stress</button>
+          <button class="tab-btn" data-tab="drawing">2D Drawing</button>
+          <button class="tab-btn" data-tab="inventor">Inventor</button>
         </div>
 
         <div class="sidebar-content">
@@ -366,6 +383,19 @@
               <div id="propExplanation" style="font-size: 11px; color: var(--text-secondary); background: var(--bg-card); padding: 8px; border-radius: 4px; border: 1px solid var(--border-color); line-height: 1.5;">
                 Awaiting CAD generation prompt...
               </div>
+            </div>
+
+            <!-- PARAMETRIC SLIDERS (ZERO-LLM) -->
+            <div class="panel-section" id="parametricSection" style="display: none;">
+              <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
+                <div class="section-title" style="margin-bottom: 0; display: flex; align-items: center; gap: 6px;">
+                  <span>Parametric Dimensions</span>
+                  <span class="parametric-badge">Zero-LLM</span>
+                </div>
+                <button id="btnSaveParamVersion" class="btn-secondary" style="padding: 2px 7px; font-size: 10px;" title="Save current slider values as a new version">Save as Version</button>
+              </div>
+              <div id="parametricControlsList" class="parametric-controls-list"></div>
+              <div id="parametricStatusText" style="font-size: 10px; color: var(--text-muted); margin-top: 6px;"></div>
             </div>
 
             <!-- INVENTOR ACTIONS -->
@@ -563,6 +593,68 @@
                 <img id="feaPlotImg" src="" alt="FEA Stress Heatmap" style="max-width: 100%; height: auto; display: none;" />
                 <div id="feaPlotPlaceholder" style="padding: 24px; color: #64748b; font-size: 11px;">Run FEA to generate 2D stress heatmap</div>
               </div>
+            </div>
+          </div>
+
+          <!-- TAB 6: 2D DRAWING INTELLIGENCE -->
+          <div class="tab-content" id="tab-drawing">
+            <div class="panel-section">
+              <div class="section-title">2D Engineering Drawing Upload</div>
+              <div style="display: flex; flex-direction: column; gap: 8px;">
+                <input type="file" id="drawingFileInput" accept=".dxf,.png,.jpg,.jpeg,.pdf" style="font-size: 11px; color: var(--text-main);" />
+                <input type="text" id="drawingNotesInput" class="prompt-textarea" style="height: 30px; min-height: 30px; font-size: 11px;" placeholder="Optional dimensions/notes (e.g. Thickness 12mm, M8)" />
+                <button id="btnAnalyzeDrawing" class="btn-primary" style="padding: 7px; font-size: 11px;">Analyze & Reconstruct 3D</button>
+              </div>
+            </div>
+            <div class="panel-section">
+              <div class="section-title">Detected Dimensions & Features</div>
+              <div id="dwgSummaryBox" style="font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); background: var(--bg-card); padding: 8px; border-radius: 4px; border: 1px solid var(--border-color); line-height: 1.5;">
+                No 2D drawing analyzed yet.
+              </div>
+            </div>
+            <div class="panel-section">
+              <div class="section-title">AI CAD Plan & Feature Tree</div>
+              <pre id="dwgFeatureTree" style="font-family: var(--font-mono); font-size: 10px; max-height: 140px; overflow: auto; background: var(--bg-card); padding: 8px; border-radius: 4px; border: 1px solid var(--border-color); margin: 0;">--</pre>
+            </div>
+            <div class="panel-section">
+              <div class="section-title">Drawing-to-3D Validation Report</div>
+              <div id="dwgValidationReport" style="font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); background: var(--bg-card); padding: 8px; border-radius: 4px; border: 1px solid var(--border-color); line-height: 1.5;">
+                Awaiting Drawing-to-3D comparison...
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 7: AUTODESK INVENTOR INTEGRATION -->
+          <div class="tab-content" id="tab-inventor">
+            <div class="panel-section">
+              <div class="section-title">Inventor Session & Health</div>
+              <table class="prop-table">
+                <tbody>
+                  <tr><td class="prop-label">Connection</td><td class="prop-val" id="invPanelConn">Checking...</td></tr>
+                  <tr><td class="prop-label">Server Health</td><td class="prop-val" id="invPanelHealth">--</td></tr>
+                  <tr><td class="prop-label">Active Session</td><td class="prop-val" id="invPanelVersion">--</td></tr>
+                  <tr><td class="prop-label">Current Document</td><td class="prop-val" id="invPanelDoc">--</td></tr>
+                  <tr><td class="prop-label">Geometry Status</td><td class="prop-val" id="invPanelGeomStatus">--</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="panel-section">
+              <div class="section-title">Inventor Actions</div>
+              <div class="action-grid" style="grid-template-columns: 1fr 1fr; gap: 6px;">
+                <button id="btnInvImportStep" class="btn-secondary" style="font-size: 11px;">Import STEP</button>
+                <button id="btnInvOpenDoc" class="btn-secondary" style="font-size: 11px;">Open in Inventor</button>
+                <button id="btnInvGenDrawing" class="btn-secondary" style="font-size: 11px;">Generate Drawing</button>
+                <button id="btnInvExportStep" class="btn-secondary" style="font-size: 11px;">Export STEP</button>
+                <button id="btnInvExportDxf" class="btn-secondary" style="font-size: 11px;">Export DXF</button>
+                <button id="btnInvExportPdf" class="btn-secondary" style="font-size: 11px;">Export PDF</button>
+              </div>
+            </div>
+            <div class="panel-section">
+              <div class="section-title">
+                <span>Execution Logs</span>
+                <button id="btnRefreshInvLogs" class="btn-secondary" style="padding: 1px 6px; font-size: 10px;">Refresh</button>
+              </div>
+              <pre id="invExecutionLogs" style="font-family: var(--font-mono); font-size: 10px; max-height: 150px; overflow: auto; background: var(--bg-card); padding: 8px; border-radius: 4px; border: 1px solid var(--border-color); margin: 0;">No logs yet.</pre>
             </div>
           </div>
 

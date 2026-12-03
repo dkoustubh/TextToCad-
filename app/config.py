@@ -1,5 +1,6 @@
 import os
 from typing import List, Optional
+from pydantic import ConfigDict
 from pydantic_settings import BaseSettings
 
 class Settings(BaseSettings):
@@ -17,6 +18,13 @@ class Settings(BaseSettings):
     DEFAULT_USER_NAME: str = "Koustubh Deodhar"
     INVENTOR_AGENT_PORT: int = 8001
     INVENTOR_AGENT_TIMEOUT: float = 20.0
+    WORKBENCH_PUBLIC_HOST: str = "192.168.11.86"
+
+    # Optional commercial Modern CAD Inventor AI MCP provider
+    MODERN_CAD_MCP_ENABLED: bool = False
+    MODERN_CAD_MCP_URL: Optional[str] = None
+    MODERN_CAD_MCP_COMMAND: Optional[str] = None
+
     EXPORT_DIR: str = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "exports"))
     STATIC_DIR: str = os.path.abspath(os.path.join(os.path.dirname(__file__), "static"))
 
@@ -24,9 +32,7 @@ class Settings(BaseSettings):
         ip = workstation_ip or self.DEFAULT_WORKSTATION_IP
         return f"http://{ip}:{self.INVENTOR_AGENT_PORT}"
 
-    class Config:
-        env_file = ".env"
-        extra = "allow"
+    model_config = ConfigDict(env_file=".env", extra="allow")
 
 settings = Settings()
 os.makedirs(settings.EXPORT_DIR, exist_ok=True)

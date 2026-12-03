@@ -1010,21 +1010,23 @@ html, body {
 /* RIGHT SIDEBAR (Inspector & Metrics) */
 .inspector-tabs {
   display: flex;
+  flex-wrap: wrap;
   border-bottom: 1px solid var(--border-color);
   background: var(--bg-panel-header);
 }
 
 .tab-btn {
-  flex: 1;
-  padding: 8px 4px;
+  flex: 1 1 auto;
+  padding: 7px 6px;
   background: transparent;
   border: none;
   border-bottom: 2px solid transparent;
   color: var(--text-secondary);
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 600;
   text-transform: uppercase;
   cursor: pointer;
+  white-space: nowrap;
   transition: all 0.15s ease;
 }
 
@@ -1381,4 +1383,109 @@ html, body {
     transform: translateY(0);
   }
 }
+
+/* Parametric Sliders (Zero-LLM) */
+.parametric-badge {
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: rgba(16, 185, 129, 0.14);
+  color: var(--accent-green);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+}
+
+.parametric-controls-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  padding: 8px;
+}
+
+.param-row {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.param-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.param-input-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.param-slider {
+  flex: 1;
+  accent-color: var(--accent-blue);
+  cursor: pointer;
+  height: 4px;
+}
+
+.param-number {
+  width: 64px;
+  padding: 2px 5px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-align: right;
+  background: var(--bg-panel);
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+  border-radius: 3px;
+}
+
+.param-unit {
+  font-size: 10px;
+  color: var(--text-muted);
+  min-width: 18px;
+}
+
+/* Side-by-Side 2D Drawing Comparison Pane */
+.drawing-compare-pane {
+  position: absolute;
+  top: 44px;
+  left: 0;
+  bottom: 0;
+  width: 48%;
+  background: var(--bg-panel);
+  border-right: 2px solid var(--accent-primary);
+  z-index: 15;
+  display: flex;
+  flex-direction: column;
+}
+
+.compare-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 10px;
+  background: var(--bg-panel-header);
+  border-bottom: 1px solid var(--border-color);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.compare-body {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: auto;
+  padding: 12px;
+  background: var(--bg-card);
+}
+
 

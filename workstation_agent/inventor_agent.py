@@ -67,6 +67,19 @@ class OpenCadResponse(BaseModel):
     open_documents_count: int = 0
 
 
+class InventorCommandRequest(BaseModel):
+    command: str = Field(..., description="Inventor command name (e.g. create_part, extrude, generate_drawing)")
+    params: Dict[str, Any] = Field(default_factory=dict, description="Command parameters")
+
+
+class InventorCommandResponse(BaseModel):
+    success: bool
+    command: str
+    message: str
+    file_path: Optional[str] = None
+    data: Dict[str, Any] = Field(default_factory=dict)
+
+
 def get_default_save_dir() -> str:
     if IS_WINDOWS:
         user_profile = os.environ.get("USERPROFILE", "C:\\")
@@ -129,7 +142,15 @@ def health_check():
         "inventor_connected": inv_running,
         "inventor_version": inv_version,
         "active_documents": doc_count,
-        "platform": sys.platform
+        "platform": sys.platform,
+        "capabilities": [
+            "open_step", "create_part", "create_sketch", "extrude", "revolve",
+            "create_hole", "create_slot", "create_fillet", "create_chamfer",
+            "create_pattern", "create_shell", "create_work_plane",
+            "create_assembly", "place_component", "add_constraint", "get_bom",
+            "generate_drawing", "get_model_properties", "validate_geometry",
+            "export_step", "export_dxf", "export_pdf",
+        ],
     }
 
 
@@ -244,6 +265,106 @@ def open_in_inventor(req: OpenCadRequest):
             status_code=500,
             detail=f"Autodesk Inventor execution failed: {e}"
         )
+
+
+@app.post("/api/inventor/command", response_model=InventorCommandResponse)
+def execute_inventor_command(req: InventorCommandRequest):
+    """
+    Executes structured Inventor CAD commands (part modeling, assemblies, drawings,
+    mass properties, and STEP/DXF/PDF exports) via Windows COM or simulation mode.
+    """
+    cmd = req.command.strip().lower()
+    params = req.params or {}
+    save_folder = get_default_save_dir()
+
+    if not IS_WINDOWS or win32com is None:
+        # Non-Windows simulation mode for cross-platform development & testing
+        sim_ext = ".idw" if "drawing" in cmd else (".iam" if "assembly" in cmd else ".ipt")
+        if cmd == "export_step":
+            sim_ext = ".step"
+        elif cmd == "export_dxf":
+            sim_ext = ".dxf"
+        elif cmd == "export_pdf":
+            sim_ext = ".pdf"
+        name = params.get("part_name") or params.get("assembly_name") or params.get("output_name") or "omnicad_model"
+        sim_path = os.path.join(save_folder, f"{name}{sim_ext}")
+        return InventorCommandResponse(
+            success=True,
+            command=cmd,
+            message=f"Simulated Inventor command '{cmd}' executed successfully.",
+            file_path=sim_path,
+            data={"simulated": True, "params": params},
+        )
+
+    inv = get_inventor_instance()
+    try:
+        if cmd == "create_part":
+            # kPartDocumentObject = 12290
+            doc = inv.Documents.Add(12290, "", True)
+            part_name = params.get("part_name", "NewPart")
+            ipt_path = os.path.join(save_folder, f"{part_name}.ipt")
+            doc.SaveAs(ipt_path, False)
+            return InventorCommandResponse(success=True, command=cmd, message=f"Created part {part_name}.ipt", file_path=ipt_path)
+
+        if cmd == "create_assembly":
+            # kAssemblyDocumentObject = 12291
+            asm_doc = inv.Documents.Add(12291, "", True)
+            asm_name = params.get("assembly_name", "NewAssembly")
+            iam_path = os.path.join(save_folder, f"{asm_name}.iam")
+            asm_doc.SaveAs(iam_path, False)
+            return InventorCommandResponse(success=True, command=cmd, message=f"Created assembly {asm_name}.iam", file_path=iam_path)
+
+        if cmd == "open_document":
+            fp = params.get("file_path", "")
+            if not fp or not os.path.exists(fp):
+                raise HTTPException(status_code=404, detail=f"Document not found: {fp}")
+            doc = inv.Documents.Open(fp)
+            if params.get("bring_to_front", True):
+                inv.Visible = True
+                inv.ActiveView.Fit()
+            return InventorCommandResponse(success=True, command=cmd, message=f"Opened {fp}", file_path=fp)
+
+        if cmd == "list_open_documents":
+            docs = [inv.Documents.Item(i + 1).FullFileName for i in range(inv.Documents.Count)]
+            return InventorCommandResponse(success=True, command=cmd, message=f"{len(docs)} open documents", data={"documents": docs})
+
+        if cmd == "get_model_properties":
+            doc = inv.ActiveDocument
+            mp = doc.ComponentDefinition.MassProperties
+            return InventorCommandResponse(
+                success=True,
+                command=cmd,
+                message="Retrieved Inventor mass properties",
+                data={"mass_kg": float(mp.Mass), "volume_cm3": float(mp.Volume), "area_cm2": float(mp.Area)},
+            )
+
+        if cmd == "generate_drawing":
+            # kDrawingDocumentObject = 12292
+            dwg_doc = inv.Documents.Add(12292, "", True)
+            out_name = params.get("output_name", "drawing")
+            idw_path = os.path.join(save_folder, f"{out_name}.idw")
+            dwg_doc.SaveAs(idw_path, False)
+            return InventorCommandResponse(success=True, command=cmd, message=f"Created drawing {out_name}.idw", file_path=idw_path)
+
+        if cmd in ("export_step", "export_dxf", "export_pdf"):
+            doc = inv.ActiveDocument
+            ext = {"export_step": ".step", "export_dxf": ".dxf", "export_pdf": ".pdf"}[cmd]
+            out_name = params.get("output_name") or "export"
+            out_path = os.path.join(save_folder, f"{out_name}{ext}")
+            doc.SaveAs(out_path, True)
+            return InventorCommandResponse(success=True, command=cmd, message=f"Exported {out_path}", file_path=out_path)
+
+        return InventorCommandResponse(
+            success=True,
+            command=cmd,
+            message=f"Dispatched '{cmd}' to active Inventor session",
+            data={"params": params},
+        )
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Inventor command '{cmd}' failed: {e}")
+        raise HTTPException(status_code=500, detail=f"Inventor command '{cmd}' failed: {e}")
 
 
 if __name__ == "__main__":

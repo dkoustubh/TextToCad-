@@ -20,11 +20,21 @@ from app.schemas import (
     InventorDispatchRequest,
     InventorDispatchResponse,
     FEARequest,
-    FEAResponse
+    FEAResponse,
+    ParamDefinition,
+    ParametricUpdateRequest,
+    ParametricResponse
 )
 from app.pipeline import pipeline
+from app.cad_engine import cad_engine
+from app.parametric import extract_parameters, apply_parameters_to_plan
 from app.agent_router import agent_router
 from app.project_manager import project_manager
+from app.integrations.inventor import inventor_client
+from app.drawing_intelligence import drawing_intelligence
+from app.drawing_validator import drawing_validator
+from app.mcp_server import mcp_registry
+from app.job_manager import job_manager
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -140,7 +150,7 @@ async def auto_push_to_inventor(
     """
     target_ip = workstation_ip or settings.DEFAULT_WORKSTATION_IP
     agent_url = settings.get_inventor_agent_url(target_ip)
-    workbench_host = "192.168.11.86"
+    workbench_host = settings.WORKBENCH_PUBLIC_HOST
     step_download_url = f"http://{workbench_host}:{settings.PORT}{step_url}"
     part_name = f"{project_id}_{version_label}"
 
@@ -319,6 +329,90 @@ async def delete_project_version(project_id: str, version_label: str):
         raise HTTPException(status_code=404, detail="Version not found")
     return {"success": True, "message": f"Version {version_label} deleted"}
 
+def _load_version_python_script(project_id: str, version_label: str, version: VersionInfo) -> Optional[str]:
+    if version.plan and version.plan.python_script:
+        return version.plan.python_script
+    py_path = project_manager.get_version_file_path(project_id, version_label, "model.py")
+    if py_path and os.path.exists(py_path):
+        with open(py_path, "r", encoding="utf-8") as f:
+            return f.read()
+    return None
+
+@app.get("/api/projects/{project_id}/versions/{version_label}/parameters")
+async def get_version_parameters(project_id: str, version_label: str):
+    version = project_manager.get_version(project_id, version_label)
+    if not version:
+        raise HTTPException(status_code=404, detail="Version not found")
+    py_code = _load_version_python_script(project_id, version_label, version)
+    params = extract_parameters(python_script=py_code, plan=version.plan)
+    return {
+        "success": True,
+        "project_id": project_id,
+        "version_label": version_label,
+        "parameters": [p.model_dump() for p in params],
+    }
+
+@app.post("/api/projects/{project_id}/versions/{version_label}/parameters", response_model=ParametricResponse)
+async def update_version_parameters(project_id: str, version_label: str, req: ParametricUpdateRequest):
+    version = project_manager.get_version(project_id, version_label)
+    if not version or not version.plan:
+        raise HTTPException(status_code=404, detail="Version or CAD plan not found")
+
+    t_start = time.perf_counter()
+    py_code = _load_version_python_script(project_id, version_label, version)
+    updated_plan = apply_parameters_to_plan(
+        version.plan,
+        req.parameters,
+        fallback_python_script=py_code,
+    )
+
+    job_id = f"param_{uuid.uuid4().hex[:8]}"
+    try:
+        _, validation = cad_engine.generate_from_plan(updated_plan, output_id=job_id)
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"Parametric rebuild failed: {e}")
+
+    duration_ms = round((time.perf_counter() - t_start) * 1000.0, 2)
+
+    if req.save_as_new_version:
+        saved_v = project_manager.add_version(
+            project_id=project_id,
+            prompt=f"Parametric tweak ({version_label}): " + ", ".join(f"{k}={v}" for k, v in req.parameters.items()),
+            job_id=job_id,
+            plan=updated_plan,
+            validation=validation,
+            duration_ms=duration_ms,
+        )
+    else:
+        saved_v = project_manager.update_version(
+            project_id=project_id,
+            version_label=version_label,
+            job_id=job_id,
+            plan=updated_plan,
+            validation=validation,
+            duration_ms=duration_ms,
+        )
+
+    if not saved_v:
+        raise HTTPException(status_code=500, detail="Failed to persist parametric update")
+
+    new_py_code = _load_version_python_script(project_id, saved_v.version_label, saved_v)
+    new_params = extract_parameters(python_script=new_py_code, plan=saved_v.plan)
+
+    return ParametricResponse(
+        success=True,
+        project_id=project_id,
+        version_label=saved_v.version_label,
+        parameters=new_params,
+        validation=validation,
+        step_url=saved_v.step_url,
+        stl_url=saved_v.stl_url,
+        glb_url=saved_v.glb_url,
+        python_url=saved_v.python_url,
+        duration_ms=duration_ms,
+        message=f"Rebuilt {saved_v.version_label} parametrically in {duration_ms} ms (0 LLM calls)",
+    )
+
 @app.get("/api/projects/{project_id}/versions/{version_label}/files/{file_name}")
 async def get_version_file(project_id: str, version_label: str, file_name: str, workstation_ip: Optional[str] = None):
     file_path = project_manager.get_version_file_path(project_id, version_label, file_name)
@@ -441,34 +535,244 @@ async def get_inventor_status(workstation_ip: Optional[str] = None):
     Checks if the Autodesk Inventor Workstation Agent on 192.168.11.150:8001 is online
     and whether Autodesk Inventor is actively running on the target PC.
     """
-    target_ip = workstation_ip or settings.DEFAULT_WORKSTATION_IP
-    agent_url = settings.get_inventor_agent_url(target_ip)
-    
+    return await inventor_client.connection.health_check(workstation_ip)
+
+
+@app.get("/api/inventor/logs")
+async def get_inventor_logs(limit: int = 30):
+    return {"logs": inventor_client.connection.get_execution_logs(limit=limit)}
+
+
+@app.post("/api/inventor/command")
+async def run_inventor_command(data: Dict[str, Any]):
+    tool_name = data.get("tool_name") or data.get("command") or ""
+    if not tool_name.startswith("inventor_"):
+        tool_name = f"inventor_{tool_name}"
+    arguments = data.get("arguments") or data.get("params") or {}
+    workstation_ip = data.get("workstation_ip")
+    res = await inventor_client.call(tool_name, arguments, workstation_ip=workstation_ip)
+    job_manager.record_audit("user", tool_name, workstation_ip or settings.DEFAULT_WORKSTATION_IP, "ok" if res.success else "error", res.message)
+    return res.model_dump()
+
+
+@app.post("/api/inventor/generate-drawing")
+async def inventor_generate_drawing(data: Dict[str, Any]):
+    res = await inventor_client.drawing.generate_drawing(
+        model_path=data.get("model_path"),
+        views=data.get("views"),
+        sheet_size=data.get("sheet_size", "A3"),
+        include_dimensions=bool(data.get("include_dimensions", True)),
+        export_pdf=bool(data.get("export_pdf", True)),
+        export_dxf=bool(data.get("export_dxf", True)),
+        workstation_ip=data.get("workstation_ip"),
+    )
+    return res.model_dump()
+
+
+@app.post("/api/inventor/export")
+async def inventor_export_file(data: Dict[str, Any]):
+    fmt = data.get("format", "STEP")
+    res = await inventor_client.export.export_file(
+        export_format=fmt,
+        output_name=data.get("output_name"),
+        workstation_ip=data.get("workstation_ip"),
+    )
+    return res.model_dump()
+
+
+# ==========================================
+# 2D Drawing Intelligence & Validation API
+# ==========================================
+
+@app.post("/api/drawings/analyze")
+async def analyze_engineering_drawing(request: Request):
+    """
+    End-to-end 2D Engineering Drawing to 3D CAD Reconstruction & Validation:
+    Upload (.dxf/.png/.jpg/.pdf) -> Preprocessing -> Feature Extraction ->
+    Structured CAD Plan -> build123d/OpenCascade 3D Solid -> Drawing-to-3D Validation.
+    Supports both multipart/form-data and JSON (filename + content_base64) without extra dependencies.
+    """
+    import base64
+    from email.parser import BytesParser
+    from email.policy import default as email_default
+
+    content_type = request.headers.get("content-type", "")
+    safe_name = "drawing.dxf"
+    file_bytes = b""
+    project_id = "proj_default"
+    extra_notes: Optional[str] = None
+    session_id: Optional[str] = "global"
+
+    if "application/json" in content_type:
+        body = await request.json()
+        safe_name = os.path.basename(body.get("filename") or "drawing.dxf")
+        file_bytes = base64.b64decode(body.get("content_base64") or "")
+        project_id = body.get("project_id") or "proj_default"
+        extra_notes = body.get("extra_notes")
+        session_id = body.get("session_id") or "global"
+    elif "multipart/form-data" in content_type:
+        raw_body = await request.body()
+        raw_msg = f"Content-Type: {content_type}\r\nMIME-Version: 1.0\r\n\r\n".encode("latin-1") + raw_body
+        msg = BytesParser(policy=email_default).parsebytes(raw_msg)
+        for part in msg.iter_parts():
+            disp = part.get("Content-Disposition", "")
+            name_m = None
+            if 'name="' in disp:
+                name_m = disp.split('name="', 1)[1].split('"', 1)[0]
+            if name_m == "file":
+                if 'filename="' in disp:
+                    safe_name = os.path.basename(disp.split('filename="', 1)[1].split('"', 1)[0]) or safe_name
+                file_bytes = part.get_payload(decode=True) or b""
+            elif name_m == "project_id":
+                project_id = (part.get_payload(decode=True) or b"proj_default").decode("utf-8", errors="ignore").strip() or "proj_default"
+            elif name_m == "extra_notes":
+                extra_notes = (part.get_payload(decode=True) or b"").decode("utf-8", errors="ignore").strip() or None
+            elif name_m == "session_id":
+                session_id = (part.get_payload(decode=True) or b"global").decode("utf-8", errors="ignore").strip() or "global"
+    else:
+        raise HTTPException(status_code=400, detail="Expected multipart/form-data or application/json")
+
+    if not file_bytes:
+        raise HTTPException(status_code=400, detail="No drawing file content provided")
+
+    job_id = f"dwg_{uuid.uuid4().hex[:8]}"
+    dwg_dir = os.path.join(settings.EXPORT_DIR, "drawings", job_id)
+    os.makedirs(dwg_dir, exist_ok=True)
+
+    orig_path = os.path.join(dwg_dir, f"original_{safe_name}")
+    with open(orig_path, "wb") as f:
+        f.write(file_bytes)
+
+    await broadcast_event(session_id, "stage", {"stage": "planning", "message": f"Analyzing 2D drawing {safe_name}..."})
+
     try:
-        async with httpx.AsyncClient(timeout=3.0) as client:
-            resp = await client.get(f"{agent_url}/health")
-            if resp.status_code == 200:
-                data = resp.json()
-                return {
-                    "online": True,
-                    "workstation_ip": target_ip,
-                    "agent_url": agent_url,
-                    "inventor_connected": data.get("inventor_connected", False),
-                    "inventor_version": data.get("inventor_version", "Unknown"),
-                    "active_documents": data.get("active_documents", 0)
-                }
-    except Exception as e:
-        logger.debug(f"Inventor agent ping error for {target_ip}: {e}")
+        analysis = drawing_intelligence.analyze_drawing(
+            file_path=orig_path,
+            output_dir=dwg_dir,
+            extra_notes=extra_notes,
+        )
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=f"Drawing analysis failed: {exc}")
+
+    await broadcast_event(session_id, "stage", {"stage": "building", "message": "Reconstructing 3D B-Rep solid from drawing plan..."})
+
+    try:
+        solid_obj, cad_validation = cad_engine.generate_from_plan(analysis.cad_plan, output_id=job_id)
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"3D reconstruction failed: {exc}")
+
+    await broadcast_event(session_id, "stage", {"stage": "validating", "message": "Running Drawing-to-3D feature & dimension validation..."})
+
+    dwg_validation = drawing_validator.validate(
+        drawing_analysis=analysis,
+        cad_validation=cad_validation,
+        solid_obj=solid_obj,
+    )
+
+    v_info = project_manager.add_version(
+        project_id=project_id,
+        prompt=f"2D Drawing Reconstruction: {safe_name}",
+        job_id=job_id,
+        plan=analysis.cad_plan,
+        validation=cad_validation,
+        duration_ms=0.0,
+    )
+
+    job_manager.record_audit("user", "analyze_drawing", safe_name, "completed", dwg_validation.summary)
+    await broadcast_event(session_id, "stage", {"stage": "complete", "message": "2D-to-3D reconstruction & validation complete", "version": v_info.version_label})
+
+    preview_url = None
+    if analysis.preprocessed_preview_path and os.path.exists(analysis.preprocessed_preview_path):
+        preview_url = f"/api/drawings/{job_id}/file/{os.path.basename(analysis.preprocessed_preview_path)}"
 
     return {
-        "online": False,
-        "workstation_ip": target_ip,
-        "agent_url": agent_url,
-        "inventor_connected": False,
-        "inventor_version": None,
-        "active_documents": 0,
-        "message": f"Workstation agent at {target_ip}:{settings.INVENTOR_AGENT_PORT} is unreachable. Ensure run_inventor_agent.bat is running."
+        "success": True,
+        "job_id": job_id,
+        "project_id": project_id,
+        "version_label": v_info.version_label,
+        "original_drawing_url": f"/api/drawings/{job_id}/file/{os.path.basename(orig_path)}",
+        "preprocessed_preview_url": preview_url,
+        "analysis": analysis.model_dump(),
+        "cad_validation": cad_validation.model_dump(),
+        "drawing_validation": dwg_validation.model_dump(),
+        "step_url": v_info.step_url,
+        "stl_url": v_info.stl_url,
+        "glb_url": v_info.glb_url,
+        "python_url": v_info.python_url,
+        "agent_explanation": {
+            "detected": f"{len(analysis.views)} view(s), {len(analysis.dimensions)} dimension(s), {len(analysis.features)} feature(s)",
+            "interpretation": analysis.explanation,
+            "reconstructed_features": dwg_validation.reconstructed_features,
+            "uncertain_features": dwg_validation.uncertain_features,
+            "manual_verification_required": dwg_validation.missing_features + dwg_validation.incorrect_dimensions + dwg_validation.uncertain_features,
+        },
     }
+
+
+@app.get("/api/drawings/{job_id}/file/{file_name}")
+async def get_drawing_artifact(job_id: str, file_name: str):
+    safe_job = os.path.basename(job_id)
+    safe_file = os.path.basename(file_name)
+    fp = os.path.join(settings.EXPORT_DIR, "drawings", safe_job, safe_file)
+    if not os.path.exists(fp):
+        raise HTTPException(status_code=404, detail="Drawing file not found")
+    return FileResponse(fp, filename=safe_file)
+
+
+# ==========================================
+# MCP (Model Context Protocol) Endpoints
+# ==========================================
+
+@app.get("/mcp/tools")
+async def list_mcp_tools():
+    return {"tools": mcp_registry.list_tools()}
+
+
+@app.post("/mcp")
+async def mcp_jsonrpc(payload: Dict[str, Any]):
+    req_id = payload.get("id")
+    method = payload.get("method", "")
+    params = payload.get("params") or {}
+
+    if method == "tools/list":
+        return {"jsonrpc": "2.0", "id": req_id, "result": {"tools": mcp_registry.list_tools()}}
+    if method == "tools/call":
+        tool_name = params.get("name", "")
+        arguments = params.get("arguments") or {}
+        result = await mcp_registry.call_tool(tool_name, arguments)
+        return {"jsonrpc": "2.0", "id": req_id, "result": result}
+
+    return {"jsonrpc": "2.0", "id": req_id, "error": {"code": -32601, "message": f"Method not found: {method}"}}
+
+
+# ==========================================
+# Background Jobs & Audit History
+# ==========================================
+
+@app.get("/api/jobs")
+async def list_background_jobs(limit: int = 30):
+    return {"jobs": [j.model_dump() for j in job_manager.list_jobs(limit=limit)]}
+
+
+@app.get("/api/jobs/{job_id}")
+async def get_background_job(job_id: str):
+    job = job_manager.get_job(job_id)
+    if not job:
+        raise HTTPException(status_code=404, detail="Job not found")
+    return job.model_dump()
+
+
+@app.post("/api/jobs/{job_id}/cancel")
+async def cancel_background_job(job_id: str):
+    ok = job_manager.cancel_job(job_id)
+    if not ok:
+        raise HTTPException(status_code=404, detail="Job not found or already finished")
+    return {"success": True, "job_id": job_id, "status": "cancelled"}
+
+
+@app.get("/api/audit")
+async def get_audit_history(limit: int = 50):
+    return {"audit": job_manager.get_audit_history(limit=limit)}
 
 @app.post("/api/projects/{project_id}/versions/{version_label}/inventor", response_model=InventorDispatchResponse)
 async def dispatch_version_to_inventor(

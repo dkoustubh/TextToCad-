@@ -91,6 +91,32 @@ class ProjectManager:
         with open(meta_path, "w", encoding="utf-8") as f:
             f.write(project.model_dump_json(indent=2))
 
+    def _write_version_artifacts(
+        self,
+        v_dir: str,
+        job_id: str,
+        plan: CADPlan,
+        validation: CADValidationReport,
+    ):
+        os.makedirs(v_dir, exist_ok=True)
+        artifact_map = [
+            (f"{job_id}.step", "model.step"),
+            (f"{job_id}.stl", "model.stl"),
+            (f"{job_id}.glb", "model.glb"),
+            (f"{job_id}.py", "model.py"),
+        ]
+        for src_name, canonical_name in artifact_map:
+            src_path = os.path.join(settings.EXPORT_DIR, src_name)
+            if os.path.exists(src_path):
+                shutil.copy2(src_path, os.path.join(v_dir, canonical_name))
+                shutil.copy2(src_path, os.path.join(v_dir, src_name))
+
+        with open(os.path.join(v_dir, "plan.json"), "w", encoding="utf-8") as f:
+            f.write(plan.model_dump_json(indent=2))
+
+        with open(os.path.join(v_dir, "validation.json"), "w", encoding="utf-8") as f:
+            f.write(validation.model_dump_json(indent=2))
+
     def add_version(
         self,
         project_id: str,
@@ -110,41 +136,7 @@ class ProjectManager:
 
         # Copy exported files into project version dir: projects/<project_id>/<v_label>/
         v_dir = os.path.join(self.base_dir, project_id, v_label)
-        os.makedirs(v_dir, exist_ok=True)
-
-        # Standard file names
-        step_name = f"{job_id}.step"
-        stl_name = f"{job_id}.stl"
-        glb_name = f"{job_id}.glb"
-        py_name = f"{job_id}.py"
-
-        # Also store version-specific copies as model.step, model.stl, model.glb, model.py, plan.json, validation.json
-        src_step = os.path.join(settings.EXPORT_DIR, step_name)
-        if os.path.exists(src_step):
-            shutil.copy2(src_step, os.path.join(v_dir, "model.step"))
-            shutil.copy2(src_step, os.path.join(v_dir, step_name))
-
-        src_stl = os.path.join(settings.EXPORT_DIR, stl_name)
-        if os.path.exists(src_stl):
-            shutil.copy2(src_stl, os.path.join(v_dir, "model.stl"))
-            shutil.copy2(src_stl, os.path.join(v_dir, stl_name))
-
-        src_glb = os.path.join(settings.EXPORT_DIR, glb_name)
-        if os.path.exists(src_glb):
-            shutil.copy2(src_glb, os.path.join(v_dir, "model.glb"))
-            shutil.copy2(src_glb, os.path.join(v_dir, glb_name))
-
-        src_py = os.path.join(settings.EXPORT_DIR, py_name)
-        if os.path.exists(src_py):
-            shutil.copy2(src_py, os.path.join(v_dir, "model.py"))
-            shutil.copy2(src_py, os.path.join(v_dir, py_name))
-
-        # Save plan.json and validation.json
-        with open(os.path.join(v_dir, "plan.json"), "w", encoding="utf-8") as f:
-            f.write(plan.model_dump_json(indent=2))
-
-        with open(os.path.join(v_dir, "validation.json"), "w", encoding="utf-8") as f:
-            f.write(validation.model_dump_json(indent=2))
+        self._write_version_artifacts(v_dir, job_id, plan, validation)
 
         base_file_url = f"/api/projects/{project_id}/versions/{v_label}/files"
 
@@ -206,6 +198,40 @@ class ProjectManager:
         project.updated_at = time.time()
         self._save_project(project)
         return v_info
+
+    def update_version(
+        self,
+        project_id: str,
+        version_label: str,
+        job_id: str,
+        plan: CADPlan,
+        validation: CADValidationReport,
+        duration_ms: float = 0.0,
+    ) -> Optional[VersionInfo]:
+        """Update an existing version's geometry artifacts and metadata in-place."""
+        project = self.get_project(project_id)
+        if not project:
+            return None
+        target_v = next((v for v in project.versions if v.version_label == version_label), None)
+        if not target_v:
+            return None
+
+        v_dir = os.path.join(self.base_dir, project_id, version_label)
+        self._write_version_artifacts(v_dir, job_id, plan, validation)
+
+        base_file_url = f"/api/projects/{project_id}/versions/{version_label}/files"
+        target_v.job_id = job_id
+        target_v.timestamp = time.time()
+        target_v.plan = plan
+        target_v.validation = validation
+        target_v.duration_ms = duration_ms
+        target_v.stl_url = f"{base_file_url}/model.stl" if os.path.exists(os.path.join(v_dir, "model.stl")) else None
+        target_v.glb_url = f"{base_file_url}/model.glb" if os.path.exists(os.path.join(v_dir, "model.glb")) else None
+        target_v.python_url = f"{base_file_url}/model.py" if os.path.exists(os.path.join(v_dir, "model.py")) else None
+
+        project.updated_at = time.time()
+        self._save_project(project)
+        return target_v
 
     def get_version_file_path(self, project_id: str, version_label: str, file_name: str) -> Optional[str]:
         p_dir = os.path.join(self.base_dir, project_id, version_label)

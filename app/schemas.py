@@ -163,4 +163,33 @@ class FEAResponse(BaseModel):
     fea: Dict[str, Any]
     plot_url: Optional[str] = None
 
+class ParamDefinition(BaseModel):
+    name: str
+    label: str
+    value: float
+    min_val: float
+    max_val: float
+    step: float
+    is_int: bool = False
+    unit: str = "mm"
+
+class ParametricUpdateRequest(BaseModel):
+    parameters: Dict[str, float]
+    save_as_new_version: bool = False
+    session_id: Optional[str] = None
+
+class ParametricResponse(BaseModel):
+    success: bool
+    project_id: str
+    version_label: str
+    parameters: List[ParamDefinition] = Field(default_factory=list)
+    validation: Optional[CADValidationReport] = None
+    step_url: Optional[str] = None
+    stl_url: Optional[str] = None
+    glb_url: Optional[str] = None
+    python_url: Optional[str] = None
+    duration_ms: float = 0.0
+    message: str = ""
+
+
 

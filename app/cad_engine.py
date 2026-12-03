@@ -653,6 +653,24 @@ model = part.part
                 cut_depth = float(hole.depth_mm) if (hole.depth_mm and not hole.through) else height * 2.0
                 bd.extrude(amount=cut_depth, both=True, mode=bd.Mode.SUBTRACT)
 
+            # Apply slot / rectangular cutouts from plan.features
+            for feat in (plan.features or []):
+                f_type = str(feat.get("type", "")).lower()
+                fx = float(feat.get("x_mm", 0.0))
+                fy = float(feat.get("y_mm", 0.0))
+                fw = float(feat.get("width_mm", 20.0))
+                fh = float(feat.get("height_mm", 8.0))
+                if f_type == "slot" and fw > 0 and fh > 0:
+                    with bd.BuildSketch(bd.Plane.XY):
+                        with bd.Locations([(fx, fy)]):
+                            bd.SlotOverall(width=max(fw, fh + 0.1), height=min(fw, fh))
+                    bd.extrude(amount=height * 2.0, both=True, mode=bd.Mode.SUBTRACT)
+                elif f_type in ("cutout", "rectangle") and fw > 0 and fh > 0:
+                    with bd.BuildSketch(bd.Plane.XY):
+                        with bd.Locations([(fx, fy)]):
+                            bd.Rectangle(fw, fh)
+                    bd.extrude(amount=height * 2.0, both=True, mode=bd.Mode.SUBTRACT)
+
         return part.part
 
     def _build_cylinder(self, plan: CADPlan) -> Any:

@@ -270,6 +270,10 @@ class CADWorkbench {
     // Fast FEA Simulation trigger
     const btnRunFEA = document.getElementById('btnRunFEA');
     if (btnRunFEA) btnRunFEA.addEventListener('click', () => this.runCustomFEA());
+
+    // Parametric "Save as Version" trigger
+    const btnSaveParam = document.getElementById('btnSaveParamVersion');
+    if (btnSaveParam) btnSaveParam.addEventListener('click', () => this.applyParametricUpdate(true));
   }
 
   /* -------------------------------------------------------------------------
@@ -966,12 +970,174 @@ class CADWorkbench {
     // Populate FEA Stress Tab
     this.populateFEA(version.fea_result, version.fea_plot_url);
 
+    // Load Zero-LLM Parametric Sliders
+    this.loadVersionParameters(version);
+
     // Load 3D Model into Viewport (prefer STL for direct millimeter geometry)
     let modelUrl = (version.stl_url && !version.stl_url.includes('None'))
       ? version.stl_url
       : (version.glb_url || `/api/projects/${this.currentProject.project_id}/versions/${version.version_label}/files/model.stl`);
     const sep = modelUrl.includes('?') ? '&' : '?';
     this.loadModelFromURL(`${modelUrl}${sep}t=${Date.now()}`, modelUrl.endsWith('.stl') || modelUrl.includes('.stl'));
+  }
+
+  async loadVersionParameters(version) {
+    const section = document.getElementById('parametricSection');
+    const list = document.getElementById('parametricControlsList');
+    const status = document.getElementById('parametricStatusText');
+    if (!section || !list || !this.currentProject || !version) return;
+
+    try {
+      const res = await fetch(
+        `/api/projects/${this.currentProject.project_id}/versions/${version.version_label}/parameters`
+      );
+      if (!res.ok) {
+        section.style.display = 'none';
+        return;
+      }
+      const data = await res.json();
+      const params = data.parameters || [];
+      if (params.length === 0) {
+        section.style.display = 'none';
+        list.innerHTML = '';
+        return;
+      }
+      section.style.display = 'block';
+      if (status) status.innerText = `${params.length} editable parameter(s) detected`;
+      this.renderParametricControls(params);
+    } catch (err) {
+      section.style.display = 'none';
+    }
+  }
+
+  renderParametricControls(params) {
+    const list = document.getElementById('parametricControlsList');
+    if (!list) return;
+    list.innerHTML = '';
+    this._paramValues = {};
+
+    params.forEach(p => {
+      this._paramValues[p.name] = p.value;
+
+      const row = document.createElement('div');
+      row.className = 'param-row';
+
+      const header = document.createElement('div');
+      header.className = 'param-header';
+      header.innerHTML = `<span>${p.label}</span><span style="font-family: var(--font-mono); font-size: 10px; color: var(--text-muted);">${p.name}</span>`;
+
+      const inputGroup = document.createElement('div');
+      inputGroup.className = 'param-input-group';
+
+      const slider = document.createElement('input');
+      slider.type = 'range';
+      slider.className = 'param-slider';
+      slider.min = p.min_val;
+      slider.max = p.max_val;
+      slider.step = p.step;
+      slider.value = p.value;
+
+      const numInput = document.createElement('input');
+      numInput.type = 'number';
+      numInput.className = 'param-number';
+      numInput.min = p.min_val;
+      numInput.max = p.max_val;
+      numInput.step = p.step;
+      numInput.value = p.value;
+
+      const unitSpan = document.createElement('span');
+      unitSpan.className = 'param-unit';
+      unitSpan.innerText = p.unit || '';
+
+      const scheduleRebuild = (rawVal) => {
+        const parsed = p.is_int ? parseInt(rawVal, 10) : parseFloat(rawVal);
+        if (Number.isNaN(parsed)) return;
+        this._paramValues[p.name] = parsed;
+        if (this._paramDebounceTimer) clearTimeout(this._paramDebounceTimer);
+        this._paramDebounceTimer = setTimeout(() => this.applyParametricUpdate(false), 300);
+      };
+
+      slider.addEventListener('input', (e) => {
+        numInput.value = e.target.value;
+        scheduleRebuild(e.target.value);
+      });
+
+      numInput.addEventListener('change', (e) => {
+        const val = parseFloat(e.target.value);
+        if (!Number.isNaN(val)) {
+          if (val > parseFloat(slider.max)) slider.max = val * 1.5;
+          if (val < parseFloat(slider.min)) slider.min = val;
+          slider.value = val;
+          scheduleRebuild(val);
+        }
+      });
+
+      inputGroup.appendChild(slider);
+      inputGroup.appendChild(numInput);
+      inputGroup.appendChild(unitSpan);
+      row.appendChild(header);
+      row.appendChild(inputGroup);
+      list.appendChild(row);
+    });
+  }
+
+  async applyParametricUpdate(saveAsNewVersion = false) {
+    if (!this.currentProject || !this.currentVersion || !this._paramValues) return;
+    const status = document.getElementById('parametricStatusText');
+    if (status) status.innerText = 'Rebuilding OpenCascade solid...';
+
+    try {
+      const res = await fetch(
+        `/api/projects/${this.currentProject.project_id}/versions/${this.currentVersion.version_label}/parameters`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            parameters: this._paramValues,
+            save_as_new_version: saveAsNewVersion,
+            session_id: this.sessionId
+          })
+        }
+      );
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        if (status) status.innerText = err.detail || 'Parametric rebuild failed';
+        return;
+      }
+      const data = await res.json();
+      if (status) status.innerText = data.message || `Rebuilt in ${data.duration_ms} ms (0 LLM)`;
+
+      if (saveAsNewVersion) {
+        await this.loadProject(this.currentProject.project_id, data.version_label);
+        this.showToast('success', 'Version Saved', data.message);
+        return;
+      }
+
+      if (data.validation) {
+        const v = data.validation;
+        this.currentVersion.validation = v;
+        document.getElementById('geomVolume').innerText = `${v.volume_mm3.toLocaleString()} mm³`;
+        document.getElementById('geomArea').innerText = `${(v.surface_area_mm2 || 0).toLocaleString()} mm²`;
+        if (v.bounding_box) {
+          document.getElementById('geomBBox').innerText = `${v.bounding_box.size_x} × ${v.bounding_box.size_y} × ${v.bounding_box.size_z} mm`;
+          document.getElementById('geomMinBounds').innerText = `[${v.bounding_box.min_x}, ${v.bounding_box.min_y}, ${v.bounding_box.min_z}]`;
+          document.getElementById('geomMaxBounds').innerText = `[${v.bounding_box.max_x}, ${v.bounding_box.max_y}, ${v.bounding_box.max_z}]`;
+        }
+        document.getElementById('geomFaceCount').innerText = v.face_count;
+        document.getElementById('geomEdgeCount').innerText = v.edge_count;
+        document.getElementById('geomVertexCount').innerText = v.vertex_count;
+        document.getElementById('geomSolidCount').innerText = v.solid_count || 1;
+        document.getElementById('valAuditMessage').innerText = v.message || 'Verification complete.';
+      }
+
+      const modelUrl = (data.stl_url && !data.stl_url.includes('None')) ? data.stl_url : data.glb_url;
+      if (modelUrl) {
+        const sep = modelUrl.includes('?') ? '&' : '?';
+        this.loadModelFromURL(`${modelUrl}${sep}t=${Date.now()}`, modelUrl.endsWith('.stl') || modelUrl.includes('.stl'));
+      }
+    } catch (err) {
+      if (status) status.innerText = `Error: ${err.message}`;
+    }
   }
 
   populateFEA(fea, plotUrl = null) {
@@ -1492,4 +1658,168 @@ class CADWorkbench {
 // Instantiate Workbench when DOM is ready
 window.addEventListener('DOMContentLoaded', () => {
   window.cadWorkbench = new CADWorkbench();
+  initInventorAndDrawingPanels(window.cadWorkbench);
 });
+
+function initInventorAndDrawingPanels(wb) {
+  const comparePane = document.getElementById('drawingComparePane');
+  const btnCompare = document.getElementById('btnCompareMode');
+  const btnCloseCompare = document.getElementById('btnCloseCompare');
+  const compareImg = document.getElementById('compareDrawingImg');
+  const comparePlaceholder = document.getElementById('compareDrawingPlaceholder');
+
+  const toggleCompare = (show) => {
+    if (!comparePane) return;
+    const isVisible = show !== undefined ? show : comparePane.style.display === 'none';
+    comparePane.style.display = isVisible ? 'flex' : 'none';
+    if (btnCompare) btnCompare.classList.toggle('active', isVisible);
+  };
+
+  if (btnCompare) btnCompare.addEventListener('click', () => toggleCompare());
+  if (btnCloseCompare) btnCloseCompare.addEventListener('click', () => toggleCompare(false));
+
+  // Attach Reference button switches to 2D Drawing tab
+  const btnAttachRef = document.getElementById('btnAttachRef');
+  if (btnAttachRef) {
+    btnAttachRef.addEventListener('click', () => {
+      const dwgTab = document.querySelector('.tab-btn[data-tab="drawing"]');
+      if (dwgTab) dwgTab.click();
+    });
+  }
+
+  // 2D Drawing Analysis & Reconstruction
+  const btnAnalyze = document.getElementById('btnAnalyzeDrawing');
+  if (btnAnalyze) {
+    btnAnalyze.addEventListener('click', async () => {
+      const fileInput = document.getElementById('drawingFileInput');
+      const notesInput = document.getElementById('drawingNotesInput');
+      if (!fileInput || !fileInput.files || !fileInput.files.length) {
+        wb.showToast('2D Drawing Intelligence', 'Please select a .dxf, .png, .jpg, or .pdf drawing file.', 'error');
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append('file', fileInput.files[0]);
+      formData.append('project_id', wb.currentProject?.project_id || 'proj_default');
+      if (notesInput && notesInput.value.trim()) {
+        formData.append('extra_notes', notesInput.value.trim());
+      }
+      formData.append('session_id', wb.sessionId || 'global');
+
+      btnAnalyze.disabled = true;
+      btnAnalyze.innerText = 'Analyzing Drawing...';
+      try {
+        const res = await fetch('/api/drawings/analyze', { method: 'POST', body: formData });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Drawing analysis failed');
+
+        const analysis = data.analysis || {};
+        const dwgVal = data.drawing_validation || {};
+        const summaryBox = document.getElementById('dwgSummaryBox');
+        const featTreeEl = document.getElementById('dwgFeatureTree');
+        const valReportEl = document.getElementById('dwgValidationReport');
+
+        if (summaryBox) {
+          summaryBox.innerHTML =
+            `<strong>Views:</strong> ${(analysis.views || []).map(v => v.view_name).join(', ') || 'front'}<br>` +
+            `<strong>Dimensions:</strong> ${(analysis.dimensions || []).length} detected<br>` +
+            `<strong>Features:</strong> ${(analysis.features || []).length} extracted<br>` +
+            `<strong>Explanation:</strong> ${analysis.explanation || ''}`;
+        }
+        if (featTreeEl) {
+          featTreeEl.innerText = JSON.stringify(analysis.structured_plan?.feature_tree || [], null, 2);
+        }
+        if (valReportEl) {
+          valReportEl.innerHTML =
+            `<strong>Status:</strong> ${dwgVal.geometry_valid ? 'VALID SOLID' : 'CHECK REQUIRED'}<br>` +
+            `<strong>Reconstructed:</strong> ${dwgVal.reconstructed_features}/${dwgVal.total_detected_features} features<br>` +
+            `<strong>AI Heuristic Confidence:</strong> ${Math.round((dwgVal.heuristic_confidence_score || 0) * 100)}% (unverified)<br>` +
+            `<strong>Missing:</strong> ${(dwgVal.missing_features || []).join('; ') || 'None'}<br>` +
+            `<strong>Ambiguities:</strong> ${(dwgVal.uncertain_features || []).join('; ') || 'None'}`;
+        }
+
+        const previewUrl = data.preprocessed_preview_url || data.original_drawing_url;
+        if (compareImg && previewUrl && /\.(png|jpg|jpeg)$/i.test(previewUrl)) {
+          compareImg.src = previewUrl;
+          compareImg.style.display = 'block';
+          if (comparePlaceholder) comparePlaceholder.style.display = 'none';
+          toggleCompare(true);
+        }
+
+        if (data.stl_url && wb.loadSTLFromUrl) {
+          await wb.loadSTLFromUrl(data.stl_url);
+        }
+        if (wb.loadProjects) await wb.loadProjects();
+        wb.showToast('2D-to-3D Reconstruction', `Created ${data.version_label} from drawing.`, 'success');
+      } catch (err) {
+        wb.showToast('Drawing Analysis Error', err.message, 'error');
+      } finally {
+        btnAnalyze.disabled = false;
+        btnAnalyze.innerText = 'Analyze & Reconstruct 3D';
+      }
+    });
+  }
+
+  // Autodesk Inventor Panel Actions
+  const refreshInventorPanel = async () => {
+    const targetIp = localStorage.getItem('cad_workstation_ip') || '192.168.11.150';
+    try {
+      const [statusRes, logsRes] = await Promise.all([
+        fetch(`/api/inventor/status?workstation_ip=${targetIp}`),
+        fetch('/api/inventor/logs?limit=20'),
+      ]);
+      if (statusRes.ok) {
+        const st = await statusRes.json();
+        const connEl = document.getElementById('invPanelConn');
+        const healthEl = document.getElementById('invPanelHealth');
+        const verEl = document.getElementById('invPanelVersion');
+        const docEl = document.getElementById('invPanelDoc');
+        if (connEl) connEl.innerText = st.online ? `Online (${st.workstation_ip})` : 'Offline';
+        if (healthEl) healthEl.innerText = st.inventor_connected ? 'Inventor Running' : (st.online ? 'Agent Idle' : 'Unreachable');
+        if (verEl) verEl.innerText = st.inventor_version || '--';
+        if (docEl) docEl.innerText = `${st.active_documents || 0} open doc(s)`;
+      }
+      if (logsRes.ok) {
+        const lg = await logsRes.json();
+        const logsEl = document.getElementById('invExecutionLogs');
+        if (logsEl) {
+          const lines = (lg.logs || []).map(l => `[${l.status}] ${l.operation}: ${l.detail}`);
+          logsEl.innerText = lines.length ? lines.join('\n') : 'No execution logs yet.';
+        }
+      }
+    } catch (e) {}
+  };
+
+  const runInvCmd = async (endpoint, payload) => {
+    const targetIp = localStorage.getItem('cad_workstation_ip') || '192.168.11.150';
+    try {
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...payload, workstation_ip: targetIp }),
+      });
+      const data = await res.json();
+      wb.showToast('Autodesk Inventor', data.message || 'Command executed', data.success ? 'success' : 'error');
+      refreshInventorPanel();
+    } catch (e) {
+      wb.showToast('Inventor Error', e.message, 'error');
+    }
+  };
+
+  const bindBtn = (id, fn) => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('click', fn);
+  };
+
+  bindBtn('btnInvImportStep', () => wb.openInInventor(false));
+  bindBtn('btnInvOpenDoc', () => wb.openInInventor(false));
+  bindBtn('btnInvGenDrawing', () => runInvCmd('/api/inventor/generate-drawing', { sheet_size: 'A3', include_dimensions: true }));
+  bindBtn('btnInvExportStep', () => runInvCmd('/api/inventor/export', { format: 'STEP' }));
+  bindBtn('btnInvExportDxf', () => runInvCmd('/api/inventor/export', { format: 'DXF' }));
+  bindBtn('btnInvExportPdf', () => runInvCmd('/api/inventor/export', { format: 'PDF' }));
+  bindBtn('btnRefreshInvLogs', refreshInventorPanel);
+
+  const invTabBtn = document.querySelector('.tab-btn[data-tab="inventor"]');
+  if (invTabBtn) invTabBtn.addEventListener('click', refreshInventorPanel);
+  refreshInventorPanel();
+}
