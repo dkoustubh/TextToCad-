@@ -1,0 +1,26 @@
+{
+  "llm_settings": {
+    "model": "google/gemma-4-31B-it",
+    "endpoint": "http://127.0.0.1:8000/v1",
+    "fallback_endpoints": [
+      "http://127.0.0.1:8000/v1",
+      "http://192.168.11.86:8000/v1"
+    ],
+    "temperature": 0.1,
+    "seed": 42
+  },
+  "plan_parameters": {
+    "base_length": 120.0,
+    "base_width": 80.0,
+    "base_thickness": 10.0,
+    "housing_diameter": 70.0,
+    "housing_height": 35.0,
+    "bore_diameter": 35.0,
+    "mount_diameter": 10.0,
+    "mount_spacing_x": 90.0,
+    "mount_spacing_y": 50.0,
+    "fillet_radius": 3.0
+  },
+  "shape_type": "mechanical_bearing_housing",
+  "tool": "build123d.script"
+}

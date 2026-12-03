@@ -1,0 +1,1004 @@
+{
+  "test_id": "CAD-008",
+  "name": "Conveyor Support Frame",
+  "prompt": "Create a rectangular conveyor support frame with an overall length of 1000 mm, width of 600 mm and height of 750 mm. Use square hollow structural sections measuring 40 mm by 40 mm with 3 mm wall thickness. Include four vertical legs, two longitudinal upper beams, two transverse upper beams and four lower cross-braces. Add 8 mm thick mounting plates at the top of each vertical leg with two 10 mm mounting holes per plate. Model the frame as an assembly with separate structural members and mounting plates.",
+  "notes": "1000x600x750mm SHS 40x40x3mm frame assembly: 4 legs, 4 upper beams, 4 cross-braces, 4 top plates w/ 2x10mm holes each.",
+  "attempts_run": 3,
+  "attempts_passed": 0,
+  "average_score": 63.0,
+  "attempts": [
+    {
+      "test_id": "CAD-008",
+      "attempt": "attempt-01",
+      "duration_ms": 50124.81,
+      "pipeline_success": false,
+      "preview_generated": true,
+      "occ_inspection": {
+        "step_reimport_ok": true,
+        "brep_valid": true,
+        "volume_mm3": 449308612.856,
+        "surface_area_mm2": 3841089.915,
+        "bounding_box": {
+          "size_x": 1000.0,
+          "size_y": 600.0,
+          "size_z": 750.0,
+          "min": [
+            -500.0,
+            -300.0,
+            -375.0
+          ],
+          "max": [
+            500.0,
+            300.0,
+            375.0
+          ]
+        },
+        "solid_count": 1,
+        "shell_count": 1,
+        "face_count": 29,
+        "edge_count": 76,
+        "cylindrical_faces": [
+          {
+            "radius_mm": 3.0,
+            "diameter_mm": 6.0,
+            "origin": [
+              -497.0,
+              -297.0,
+              -375.0
+            ],
+            "axis": [
+              0.0,
+              0.0,
+              1.0
+            ]
+          },
+          {
+            "radius_mm": 3.0,
+            "diameter_mm": 6.0,
+            "origin": [
+              -497.0,
+              297.0,
+              -375.0
+            ],
+            "axis": [
+              0.0,
+              0.0,
+              1.0
+            ]
+          },
+          {
+            "radius_mm": 3.0,
+            "diameter_mm": 6.0,
+            "origin": [
+              497.0,
+              -297.0,
+              -375.0
+            ],
+            "axis": [
+              0.0,
+              0.0,
+              1.0
+            ]
+          },
+          {
+            "radius_mm": 3.0,
+            "diameter_mm": 6.0,
+            "origin": [
+              497.0,
+              297.0,
+              -375.0
+            ],
+            "axis": [
+              0.0,
+              0.0,
+              1.0
+            ]
+          },
+          {
+            "radius_mm": 4.0,
+            "diameter_mm": 8.0,
+            "origin": [
+              -300.0,
+              -150.0,
+              0.0
+            ],
+            "axis": [
+              -0.0,
+              -0.0,
+              -1.0
+            ]
+          },
+          {
+            "radius_mm": 4.0,
+            "diameter_mm": 8.0,
+            "origin": [
+              0.0,
+              -150.0,
+              0.0
+            ],
+            "axis": [
+              -0.0,
+              -0.0,
+              -1.0
+            ]
+          },
+          {
+            "radius_mm": 4.0,
+            "diameter_mm": 8.0,
+            "origin": [
+              300.0,
+              -150.0,
+              0.0
+            ],
+            "axis": [
+              -0.0,
+              -0.0,
+              -1.0
+            ]
+          },
+          {
+            "radius_mm": 4.0,
+            "diameter_mm": 8.0,
+            "origin": [
+              -134.0,
+              0.0,
+              0.0
+            ],
+            "axis": [
+              -0.0,
+              -0.0,
+              1.0
+            ]
+          },
+          {
+            "radius_mm": 4.0,
+            "diameter_mm": 8.0,
+            "origin": [
+              -166.0,
+              0.0,
+              0.0
+            ],
+            "axis": [
+              -0.0,
+              -0.0,
+              1.0
+            ]
+          },
+          {
+            "radius_mm": 4.0,
+            "diameter_mm": 8.0,
+            "origin": [
+              -300.0,
+              150.0,
+              0.0
+            ],
+            "axis": [
+              -0.0,
+              -0.0,
+              -1.0
+            ]
+          },
+          {
+            "radius_mm": 4.0,
+            "diameter_mm": 8.0,
+            "origin": [
+              134.0,
+              0.0,
+              0.0
+            ],
+            "axis": [
+              0.0,
+              0.0,
+              -1.0
+            ]
+          },
+          {
+            "radius_mm": 4.0,
+            "diameter_mm": 8.0,
+            "origin": [
+              166.0,
+              0.0,
+              0.0
+            ],
+            "axis": [
+              0.0,
+              0.0,
+              -1.0
+            ]
+          },
+          {
+            "radius_mm": 4.0,
+            "diameter_mm": 8.0,
+            "origin": [
+              0.0,
+              150.0,
+              0.0
+            ],
+            "axis": [
+              0.0,
+              0.0,
+              1.0
+            ]
+          },
+          {
+            "radius_mm": 4.0,
+            "diameter_mm": 8.0,
+            "origin": [
+              300.0,
+              150.0,
+              0.0
+            ],
+            "axis": [
+              -0.0,
+              -0.0,
+              -1.0
+            ]
+          },
+          {
+            "radius_mm": 4.0,
+            "diameter_mm": 8.0,
+            "origin": [
+              -300.0,
+              -150.0,
+              0.0
+            ],
+            "axis": [
+              0.0,
+              0.0,
+              1.0
+            ]
+          },
+          {
+            "radius_mm": 4.0,
+            "diameter_mm": 8.0,
+            "origin": [
+              0.0,
+              -150.0,
+              0.0
+            ],
+            "axis": [
+              0.0,
+              0.0,
+              1.0
+            ]
+          },
+          {
+            "radius_mm": 4.0,
+            "diameter_mm": 8.0,
+            "origin": [
+              300.0,
+              -150.0,
+              0.0
+            ],
+            "axis": [
+              0.0,
+              0.0,
+              1.0
+            ]
+          },
+          {
+            "radius_mm": 4.0,
+            "diameter_mm": 8.0,
+            "origin": [
+              -300.0,
+              150.0,
+              0.0
+            ],
+            "axis": [
+              0.0,
+              0.0,
+              1.0
+            ]
+          },
+          {
+            "radius_mm": 4.0,
+            "diameter_mm": 8.0,
+            "origin": [
+              300.0,
+              150.0,
+              0.0
+            ],
+            "axis": [
+              0.0,
+              0.0,
+              1.0
+            ]
+          }
+        ],
+        "detected_cyl_radii_mm": [
+          3.0,
+          4.0
+        ]
+      },
+      "score": {
+        "total_score": 63.0,
+        "passed": false,
+        "breakdown": {
+          "dimensional_accuracy_25": 25.0,
+          "feature_completeness_25": 0.0,
+          "shape_correctness_20": 8.0,
+          "geometric_validity_15": 15.0,
+          "parametric_editability_10": 10.0,
+          "export_integrity_5": 5.0
+        },
+        "expected_dims_sorted_mm": [
+          1000.0,
+          750.0,
+          600.0
+        ],
+        "actual_dims_sorted_mm": [
+          1000.0,
+          750.0,
+          600.0
+        ],
+        "critical_failures": [
+          "Missing/incorrect feature: expected >=8x \u00d810.0mm, found 0 unique",
+          "Solid/component count 1 outside expected [12, 24]"
+        ]
+      },
+      "error": "NameError: name 'leg_geom' is not defined\nTraceback (most recent call last):\n  File \"/Users/admin/Desktop/CAD/app/pipeline.py\", line 56, in run\n    solid_obj, validation = cad_engine.generate_from_plan(\n                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/admin/Desktop/CAD/app/cad_engine.py\", line 199, in generate_from_plan\n    solid_obj = self._execute_python_script(plan.python_script)\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/admin/Desktop/CAD/app/cad_engine.py\", line 597, in _execute_python_script\n    exec(code, global_scope, local_scope)\n  File \"<string>\", line 33, in <module>\n  File \"<string>\", line 33, in <listcomp>\nNameError: name 'leg_geom' is not defined\n"
+    },
+    {
+      "test_id": "CAD-008",
+      "attempt": "attempt-02",
+      "duration_ms": 49360.72,
+      "pipeline_success": false,
+      "preview_generated": true,
+      "occ_inspection": {
+        "step_reimport_ok": true,
+        "brep_valid": true,
+        "volume_mm3": 449308612.856,
+        "surface_area_mm2": 3841089.915,
+        "bounding_box": {
+          "size_x": 1000.0,
+          "size_y": 600.0,
+          "size_z": 750.0,
+          "min": [
+            -500.0,
+            -300.0,
+            -375.0
+          ],
+          "max": [
+            500.0,
+            300.0,
+            375.0
+          ]
+        },
+        "solid_count": 1,
+        "shell_count": 1,
+        "face_count": 29,
+        "edge_count": 76,
+        "cylindrical_faces": [
+          {
+            "radius_mm": 3.0,
+            "diameter_mm": 6.0,
+            "origin": [
+              -497.0,
+              -297.0,
+              -375.0
+            ],
+            "axis": [
+              0.0,
+              0.0,
+              1.0
+            ]
+          },
+          {
+            "radius_mm": 3.0,
+            "diameter_mm": 6.0,
+            "origin": [
+              -497.0,
+              297.0,
+              -375.0
+            ],
+            "axis": [
+              0.0,
+              0.0,
+              1.0
+            ]
+          },
+          {
+            "radius_mm": 3.0,
+            "diameter_mm": 6.0,
+            "origin": [
+              497.0,
+              -297.0,
+              -375.0
+            ],
+            "axis": [
+              0.0,
+              0.0,
+              1.0
+            ]
+          },
+          {
+            "radius_mm": 3.0,
+            "diameter_mm": 6.0,
+            "origin": [
+              497.0,
+              297.0,
+              -375.0
+            ],
+            "axis": [
+              0.0,
+              0.0,
+              1.0
+            ]
+          },
+          {
+            "radius_mm": 4.0,
+            "diameter_mm": 8.0,
+            "origin": [
+              -300.0,
+              -150.0,
+              0.0
+            ],
+            "axis": [
+              -0.0,
+              -0.0,
+              -1.0
+            ]
+          },
+          {
+            "radius_mm": 4.0,
+            "diameter_mm": 8.0,
+            "origin": [
+              0.0,
+              -150.0,
+              0.0
+            ],
+            "axis": [
+              -0.0,
+              -0.0,
+              -1.0
+            ]
+          },
+          {
+            "radius_mm": 4.0,
+            "diameter_mm": 8.0,
+            "origin": [
+              300.0,
+              -150.0,
+              0.0
+            ],
+            "axis": [
+              -0.0,
+              -0.0,
+              -1.0
+            ]
+          },
+          {
+            "radius_mm": 4.0,
+            "diameter_mm": 8.0,
+            "origin": [
+              -134.0,
+              0.0,
+              0.0
+            ],
+            "axis": [
+              -0.0,
+              -0.0,
+              1.0
+            ]
+          },
+          {
+            "radius_mm": 4.0,
+            "diameter_mm": 8.0,
+            "origin": [
+              -166.0,
+              0.0,
+              0.0
+            ],
+            "axis": [
+              -0.0,
+              -0.0,
+              1.0
+            ]
+          },
+          {
+            "radius_mm": 4.0,
+            "diameter_mm": 8.0,
+            "origin": [
+              -300.0,
+              150.0,
+              0.0
+            ],
+            "axis": [
+              -0.0,
+              -0.0,
+              -1.0
+            ]
+          },
+          {
+            "radius_mm": 4.0,
+            "diameter_mm": 8.0,
+            "origin": [
+              134.0,
+              0.0,
+              0.0
+            ],
+            "axis": [
+              0.0,
+              0.0,
+              -1.0
+            ]
+          },
+          {
+            "radius_mm": 4.0,
+            "diameter_mm": 8.0,
+            "origin": [
+              166.0,
+              0.0,
+              0.0
+            ],
+            "axis": [
+              0.0,
+              0.0,
+              -1.0
+            ]
+          },
+          {
+            "radius_mm": 4.0,
+            "diameter_mm": 8.0,
+            "origin": [
+              0.0,
+              150.0,
+              0.0
+            ],
+            "axis": [
+              0.0,
+              0.0,
+              1.0
+            ]
+          },
+          {
+            "radius_mm": 4.0,
+            "diameter_mm": 8.0,
+            "origin": [
+              300.0,
+              150.0,
+              0.0
+            ],
+            "axis": [
+              -0.0,
+              -0.0,
+              -1.0
+            ]
+          },
+          {
+            "radius_mm": 4.0,
+            "diameter_mm": 8.0,
+            "origin": [
+              -300.0,
+              -150.0,
+              0.0
+            ],
+            "axis": [
+              0.0,
+              0.0,
+              1.0
+            ]
+          },
+          {
+            "radius_mm": 4.0,
+            "diameter_mm": 8.0,
+            "origin": [
+              0.0,
+              -150.0,
+              0.0
+            ],
+            "axis": [
+              0.0,
+              0.0,
+              1.0
+            ]
+          },
+          {
+            "radius_mm": 4.0,
+            "diameter_mm": 8.0,
+            "origin": [
+              300.0,
+              -150.0,
+              0.0
+            ],
+            "axis": [
+              0.0,
+              0.0,
+              1.0
+            ]
+          },
+          {
+            "radius_mm": 4.0,
+            "diameter_mm": 8.0,
+            "origin": [
+              -300.0,
+              150.0,
+              0.0
+            ],
+            "axis": [
+              0.0,
+              0.0,
+              1.0
+            ]
+          },
+          {
+            "radius_mm": 4.0,
+            "diameter_mm": 8.0,
+            "origin": [
+              300.0,
+              150.0,
+              0.0
+            ],
+            "axis": [
+              0.0,
+              0.0,
+              1.0
+            ]
+          }
+        ],
+        "detected_cyl_radii_mm": [
+          3.0,
+          4.0
+        ]
+      },
+      "score": {
+        "total_score": 63.0,
+        "passed": false,
+        "breakdown": {
+          "dimensional_accuracy_25": 25.0,
+          "feature_completeness_25": 0.0,
+          "shape_correctness_20": 8.0,
+          "geometric_validity_15": 15.0,
+          "parametric_editability_10": 10.0,
+          "export_integrity_5": 5.0
+        },
+        "expected_dims_sorted_mm": [
+          1000.0,
+          750.0,
+          600.0
+        ],
+        "actual_dims_sorted_mm": [
+          1000.0,
+          750.0,
+          600.0
+        ],
+        "critical_failures": [
+          "Missing/incorrect feature: expected >=8x \u00d810.0mm, found 0 unique",
+          "Solid/component count 1 outside expected [12, 24]"
+        ]
+      },
+      "error": "NameError: name 'leg_geom' is not defined\nTraceback (most recent call last):\n  File \"/Users/admin/Desktop/CAD/app/pipeline.py\", line 56, in run\n    solid_obj, validation = cad_engine.generate_from_plan(\n                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/admin/Desktop/CAD/app/cad_engine.py\", line 199, in generate_from_plan\n    solid_obj = self._execute_python_script(plan.python_script)\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/admin/Desktop/CAD/app/cad_engine.py\", line 597, in _execute_python_script\n    exec(code, global_scope, local_scope)\n  File \"<string>\", line 33, in <module>\n  File \"<string>\", line 33, in <listcomp>\nNameError: name 'leg_geom' is not defined\n"
+    },
+    {
+      "test_id": "CAD-008",
+      "attempt": "attempt-03",
+      "duration_ms": 49149.73,
+      "pipeline_success": false,
+      "preview_generated": true,
+      "occ_inspection": {
+        "step_reimport_ok": true,
+        "brep_valid": true,
+        "volume_mm3": 449308612.856,
+        "surface_area_mm2": 3841089.915,
+        "bounding_box": {
+          "size_x": 1000.0,
+          "size_y": 600.0,
+          "size_z": 750.0,
+          "min": [
+            -500.0,
+            -300.0,
+            -375.0
+          ],
+          "max": [
+            500.0,
+            300.0,
+            375.0
+          ]
+        },
+        "solid_count": 1,
+        "shell_count": 1,
+        "face_count": 29,
+        "edge_count": 76,
+        "cylindrical_faces": [
+          {
+            "radius_mm": 3.0,
+            "diameter_mm": 6.0,
+            "origin": [
+              -497.0,
+              -297.0,
+              -375.0
+            ],
+            "axis": [
+              0.0,
+              0.0,
+              1.0
+            ]
+          },
+          {
+            "radius_mm": 3.0,
+            "diameter_mm": 6.0,
+            "origin": [
+              -497.0,
+              297.0,
+              -375.0
+            ],
+            "axis": [
+              0.0,
+              0.0,
+              1.0
+            ]
+          },
+          {
+            "radius_mm": 3.0,
+            "diameter_mm": 6.0,
+            "origin": [
+              497.0,
+              -297.0,
+              -375.0
+            ],
+            "axis": [
+              0.0,
+              0.0,
+              1.0
+            ]
+          },
+          {
+            "radius_mm": 3.0,
+            "diameter_mm": 6.0,
+            "origin": [
+              497.0,
+              297.0,
+              -375.0
+            ],
+            "axis": [
+              0.0,
+              0.0,
+              1.0
+            ]
+          },
+          {
+            "radius_mm": 4.0,
+            "diameter_mm": 8.0,
+            "origin": [
+              -300.0,
+              -150.0,
+              0.0
+            ],
+            "axis": [
+              -0.0,
+              -0.0,
+              -1.0
+            ]
+          },
+          {
+            "radius_mm": 4.0,
+            "diameter_mm": 8.0,
+            "origin": [
+              0.0,
+              -150.0,
+              0.0
+            ],
+            "axis": [
+              -0.0,
+              -0.0,
+              -1.0
+            ]
+          },
+          {
+            "radius_mm": 4.0,
+            "diameter_mm": 8.0,
+            "origin": [
+              300.0,
+              -150.0,
+              0.0
+            ],
+            "axis": [
+              -0.0,
+              -0.0,
+              -1.0
+            ]
+          },
+          {
+            "radius_mm": 4.0,
+            "diameter_mm": 8.0,
+            "origin": [
+              -134.0,
+              0.0,
+              0.0
+            ],
+            "axis": [
+              -0.0,
+              -0.0,
+              1.0
+            ]
+          },
+          {
+            "radius_mm": 4.0,
+            "diameter_mm": 8.0,
+            "origin": [
+              -166.0,
+              0.0,
+              0.0
+            ],
+            "axis": [
+              -0.0,
+              -0.0,
+              1.0
+            ]
+          },
+          {
+            "radius_mm": 4.0,
+            "diameter_mm": 8.0,
+            "origin": [
+              -300.0,
+              150.0,
+              0.0
+            ],
+            "axis": [
+              -0.0,
+              -0.0,
+              -1.0
+            ]
+          },
+          {
+            "radius_mm": 4.0,
+            "diameter_mm": 8.0,
+            "origin": [
+              134.0,
+              0.0,
+              0.0
+            ],
+            "axis": [
+              0.0,
+              0.0,
+              -1.0
+            ]
+          },
+          {
+            "radius_mm": 4.0,
+            "diameter_mm": 8.0,
+            "origin": [
+              166.0,
+              0.0,
+              0.0
+            ],
+            "axis": [
+              0.0,
+              0.0,
+              -1.0
+            ]
+          },
+          {
+            "radius_mm": 4.0,
+            "diameter_mm": 8.0,
+            "origin": [
+              0.0,
+              150.0,
+              0.0
+            ],
+            "axis": [
+              0.0,
+              0.0,
+              1.0
+            ]
+          },
+          {
+            "radius_mm": 4.0,
+            "diameter_mm": 8.0,
+            "origin": [
+              300.0,
+              150.0,
+              0.0
+            ],
+            "axis": [
+              -0.0,
+              -0.0,
+              -1.0
+            ]
+          },
+          {
+            "radius_mm": 4.0,
+            "diameter_mm": 8.0,
+            "origin": [
+              -300.0,
+              -150.0,
+              0.0
+            ],
+            "axis": [
+              0.0,
+              0.0,
+              1.0
+            ]
+          },
+          {
+            "radius_mm": 4.0,
+            "diameter_mm": 8.0,
+            "origin": [
+              0.0,
+              -150.0,
+              0.0
+            ],
+            "axis": [
+              0.0,
+              0.0,
+              1.0
+            ]
+          },
+          {
+            "radius_mm": 4.0,
+            "diameter_mm": 8.0,
+            "origin": [
+              300.0,
+              -150.0,
+              0.0
+            ],
+            "axis": [
+              0.0,
+              0.0,
+              1.0
+            ]
+          },
+          {
+            "radius_mm": 4.0,
+            "diameter_mm": 8.0,
+            "origin": [
+              -300.0,
+              150.0,
+              0.0
+            ],
+            "axis": [
+              0.0,
+              0.0,
+              1.0
+            ]
+          },
+          {
+            "radius_mm": 4.0,
+            "diameter_mm": 8.0,
+            "origin": [
+              300.0,
+              150.0,
+              0.0
+            ],
+            "axis": [
+              0.0,
+              0.0,
+              1.0
+            ]
+          }
+        ],
+        "detected_cyl_radii_mm": [
+          3.0,
+          4.0
+        ]
+      },
+      "score": {
+        "total_score": 63.0,
+        "passed": false,
+        "breakdown": {
+          "dimensional_accuracy_25": 25.0,
+          "feature_completeness_25": 0.0,
+          "shape_correctness_20": 8.0,
+          "geometric_validity_15": 15.0,
+          "parametric_editability_10": 10.0,
+          "export_integrity_5": 5.0
+        },
+        "expected_dims_sorted_mm": [
+          1000.0,
+          750.0,
+          600.0
+        ],
+        "actual_dims_sorted_mm": [
+          1000.0,
+          750.0,
+          600.0
+        ],
+        "critical_failures": [
+          "Missing/incorrect feature: expected >=8x \u00d810.0mm, found 0 unique",
+          "Solid/component count 1 outside expected [12, 24]"
+        ]
+      },
+      "error": "NameError: name 'leg_geom' is not defined\nTraceback (most recent call last):\n  File \"/Users/admin/Desktop/CAD/app/pipeline.py\", line 56, in run\n    solid_obj, validation = cad_engine.generate_from_plan(\n                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/admin/Desktop/CAD/app/cad_engine.py\", line 199, in generate_from_plan\n    solid_obj = self._execute_python_script(plan.python_script)\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/admin/Desktop/CAD/app/cad_engine.py\", line 597, in _execute_python_script\n    exec(code, global_scope, local_scope)\n  File \"<string>\", line 33, in <module>\n  File \"<string>\", line 33, in <listcomp>\nNameError: name 'leg_geom' is not defined\n"
+    }
+  ]
+}

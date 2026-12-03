@@ -1,0 +1,189 @@
+{
+  "test_id": "CAD-004",
+  "attempt": "attempt-03",
+  "duration_ms": 15718.6,
+  "pipeline_success": true,
+  "preview_generated": true,
+  "occ_inspection": {
+    "step_reimport_ok": true,
+    "brep_valid": true,
+    "volume_mm3": 183842.51,
+    "surface_area_mm2": 34261.84,
+    "bounding_box": {
+      "size_x": 120.0,
+      "size_y": 80.0,
+      "size_z": 45.0,
+      "min": [
+        -60.0,
+        -40.0,
+        -5.0
+      ],
+      "max": [
+        60.0,
+        40.0,
+        40.0
+      ]
+    },
+    "solid_count": 1,
+    "shell_count": 1,
+    "face_count": 17,
+    "edge_count": 38,
+    "cylindrical_faces": [
+      {
+        "radius_mm": 35.0,
+        "diameter_mm": 70.0,
+        "origin": [
+          0.0,
+          0.0,
+          5.0
+        ],
+        "axis": [
+          -0.0,
+          -0.0,
+          -1.0
+        ]
+      },
+      {
+        "radius_mm": 5.0,
+        "diameter_mm": 10.0,
+        "origin": [
+          -45.0,
+          -25.0,
+          0.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "radius_mm": 5.0,
+        "diameter_mm": 10.0,
+        "origin": [
+          45.0,
+          -25.0,
+          0.0
+        ],
+        "axis": [
+          -0.0,
+          -0.0,
+          -1.0
+        ]
+      },
+      {
+        "radius_mm": 5.0,
+        "diameter_mm": 10.0,
+        "origin": [
+          -45.0,
+          25.0,
+          0.0
+        ],
+        "axis": [
+          -0.0,
+          -0.0,
+          -1.0
+        ]
+      },
+      {
+        "radius_mm": 5.0,
+        "diameter_mm": 10.0,
+        "origin": [
+          45.0,
+          25.0,
+          0.0
+        ],
+        "axis": [
+          -0.0,
+          -0.0,
+          -1.0
+        ]
+      },
+      {
+        "radius_mm": 17.5,
+        "diameter_mm": 35.0,
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "radius_mm": 5.0,
+        "diameter_mm": 10.0,
+        "origin": [
+          45.0,
+          -25.0,
+          0.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "radius_mm": 5.0,
+        "diameter_mm": 10.0,
+        "origin": [
+          -45.0,
+          25.0,
+          0.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "radius_mm": 5.0,
+        "diameter_mm": 10.0,
+        "origin": [
+          45.0,
+          25.0,
+          0.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    ],
+    "detected_cyl_radii_mm": [
+      5.0,
+      17.5,
+      35.0
+    ]
+  },
+  "score": {
+    "total_score": 100.0,
+    "passed": true,
+    "breakdown": {
+      "dimensional_accuracy_25": 25.0,
+      "feature_completeness_25": 25.0,
+      "shape_correctness_20": 20.0,
+      "geometric_validity_15": 15.0,
+      "parametric_editability_10": 10.0,
+      "export_integrity_5": 5.0
+    },
+    "expected_dims_sorted_mm": [
+      120.0,
+      80.0,
+      45.0
+    ],
+    "actual_dims_sorted_mm": [
+      120.0,
+      80.0,
+      45.0
+    ],
+    "critical_failures": []
+  },
+  "error": null
+}

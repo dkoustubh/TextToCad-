@@ -1,0 +1,24 @@
+{
+  "llm_settings": {
+    "model": "google/gemma-4-31B-it",
+    "endpoint": "http://127.0.0.1:8000/v1",
+    "fallback_endpoints": [
+      "http://127.0.0.1:8000/v1",
+      "http://192.168.11.86:8000/v1"
+    ],
+    "temperature": 0.1,
+    "seed": 42
+  },
+  "plan_parameters": {
+    "outer_diameter_mm": 150,
+    "thickness_mm": 12,
+    "center_bore_diameter_mm": 40,
+    "pcd_mm": 110,
+    "hole_count": 8,
+    "hole_diameter_mm": 12,
+    "counterbore_diameter_mm": 18,
+    "counterbore_depth_mm": 3
+  },
+  "shape_type": "flange",
+  "tool": "build123d.script"
+}

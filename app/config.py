@@ -8,6 +8,10 @@ class Settings(BaseSettings):
     PORT: int = 9999
     VLLM_API_BASE: str = "http://127.0.0.1:8000/v1"
     VLLM_MODEL: str = "google/gemma-4-31B-it"
+    LLM_TEMPERATURE: float = 0.1
+    LLM_SEED: int = 42
+    LLM_MAX_TOKENS: int = 2400
+    LLM_TIMEOUT_SECONDS: float = 120.0
     FALLBACK_VLLM_ENDPOINTS: List[str] = [
         "http://127.0.0.1:8000/v1",
         "http://192.168.11.86:8000/v1"

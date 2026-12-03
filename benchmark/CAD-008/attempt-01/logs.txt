@@ -1,0 +1,17 @@
+[CAD-008 attempt-01] Starting fresh generation...
+Pipeline error: NameError: name 'leg_geom' is not defined
+Traceback (most recent call last):
+  File "/Users/admin/Desktop/CAD/app/pipeline.py", line 56, in run
+    solid_obj, validation = cad_engine.generate_from_plan(
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/admin/Desktop/CAD/app/cad_engine.py", line 199, in generate_from_plan
+    solid_obj = self._execute_python_script(plan.python_script)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/admin/Desktop/CAD/app/cad_engine.py", line 597, in _execute_python_script
+    exec(code, global_scope, local_scope)
+  File "<string>", line 33, in <module>
+  File "<string>", line 33, in <listcomp>
+NameError: name 'leg_geom' is not defined
+
+Duration: 50124.81 ms | Score: 63.0% | Passed: False
+Critical failures: Missing/incorrect feature: expected >=8x Ø10.0mm, found 0 unique; Solid/component count 1 outside expected [12, 24]

@@ -9,30 +9,32 @@ from app.schemas import CADPlan, HoleDefinition
 logger = logging.getLogger(__name__)
 
 GEMMA_CAD_SYSTEM_PROMPT = """You are an expert mechanical CAD designer and build123d / OpenCascade software engineer.
-Your task is to convert ANY natural-language mechanical engineering request into an executable build123d Python script that produces a genuine, watertight 3D CAD solid.
+Your task is to convert ANY natural-language mechanical engineering request into an executable build123d Python script that produces a genuine, watertight 3D CAD solid (or a `bd.Compound` assembly of separate solids when an assembly is requested).
 
 RULES & CONVENTIONS:
-1. ALWAYS use millimeters (mm) for all dimensions (1 cm = 10 mm, 1 m = 1000 mm, 1 in = 25.4 mm).
-2. Code MUST be self-contained and assign the final solid object to `model = part.part`.
-3. Do NOT invent undefined variables. Define all coordinates and parameter variables before using them.
+1. ALWAYS use millimeters (mm) for all dimensions (1 cm = 10 mm, 1 m = 1000 mm, 1 in = 25.4 mm). All Box/Cylinder dimensions MUST be strictly positive (> 0).
+2. Code MUST be self-contained and assign the final solid or assembly to `model = part.part` (or `model = bd.Compound(children=[...])` for multi-component assemblies).
+3. Do NOT invent undefined variables. Define all coordinates and parameter variables as explicit numeric constants at the top of the script.
 4. Core build123d patterns to use:
    - Import: `import math\nimport build123d as bd`
-   - Context: `with bd.BuildPart() as part:`
+   - Single Solid: `with bd.BuildPart() as part:`
+   - Assembly of separate components: build each component in its own `with bd.BuildPart() as c1:`, position with `bd.Location((x, y, z))`, and combine with `model = bd.Compound(children=[c1.part, c2.part, ...])`.
    - 3D Primitives: `bd.Box(l, w, h)`, `bd.Cylinder(radius=r, height=h)`, `bd.Sphere(radius=r)`, `bd.Cone(bottom_radius=r1, top_radius=r2, height=h)`
    - 2D Sketches on Planes: `with bd.BuildSketch(bd.Plane.XY):`, `bd.Rectangle(w, h)`, `bd.Circle(radius=r)`, `bd.SlotOverall(width=w, height=h)`
    - Extrusion: `bd.extrude(amount=d, both=True/False, mode=bd.Mode.ADD/SUBTRACT)`
-   - Positioning & Hole Patterns:
+   - Polar / Grid Holes:
      ```python
-     # Example: Hole Pattern on Plate
      with bd.BuildSketch(bd.Plane.XY):
-         with bd.Locations([(x1, y1), (x2, y2)]):
-             bd.Circle(radius=hole_r)
+         with bd.PolarLocations(radius=pcd/2.0, count=n):
+             bd.Circle(radius=hole_d/2.0)
      bd.extrude(amount=thickness * 2, both=True, mode=bd.Mode.SUBTRACT)
      ```
+   - Counterbores: cut through-holes first (`both=True`), then cut shallow larger circles from the top face (`Plane.XY.offset(thickness/2.0)`, `amount=-cb_depth`).
+   - Fillets & Chamfers: wrap `bd.fillet(edges, radius=r)` or `bd.chamfer(edges, length=d)` carefully, selecting specific edges (e.g. `part.edges().filter_by(bd.Axis.Z)` or `part.faces().sort_by(bd.Axis.Z)[-1].edges()`).
 5. Return your output as a strict JSON object with:
-   - "explanation": Short mechanical explanation of the design
-   - "parameters": Dict of all key parametric dimensions (e.g. {"length_mm": 250, "width_mm": 80, ...})
-   - "shape_type": Short identifier (e.g. "box_with_holes", "stepped_shaft", "flange", "sprocket", "custom")
+   - "explanation": Short mechanical explanation of the design and any engineering assumptions
+   - "parameters": Dict of all key parametric dimensions (e.g. {"length_mm": 120, "width_mm": 80, ...})
+   - "shape_type": Short identifier (e.g. "sprocket", "bracket", "flange", "bearing_housing", "stepped_shaft", "assembly", "custom")
    - "python_code": The complete, executable build123d Python script
 """
 
@@ -427,13 +429,6 @@ class LLMClient:
                 logger.info(f"Applied instant parametric modification in <1ms for: '{prompt}'")
                 return mod_plan, mod_code
 
-        # FAST-PATH 2: Standard mechanical primitives with dimensions or dedicated ATS Conveyor components
-        if is_new_design or not is_mod:
-            quick_code, quick_plan = self._synthesize_fallback_script(prompt)
-            if quick_code and quick_plan.shape_type != "fallback":
-                logger.info(f"Generated instant parametric model in <1ms: {quick_plan.shape_type}")
-                return quick_plan, quick_code
-
         if is_mod:
             sys_prompt = MODIFICATION_SYSTEM_PROMPT
             user_content = f"""PREVIOUS CAD DESIGN:
@@ -497,18 +492,20 @@ Please analyze the error and provide a corrected, working build123d Python scrip
         raw_response = await self._call_vllm(messages)
         return self._parse_llm_cad_response(raw_response, prompt)
 
-    async def _call_vllm(self, messages: List[Dict[str, str]], timeout: float = 4.0) -> str:
+    async def _call_vllm(self, messages: List[Dict[str, str]], timeout: Optional[float] = None) -> str:
+        req_timeout = timeout if timeout is not None else settings.LLM_TIMEOUT_SECONDS
         for endpoint in self.candidate_endpoints:
             # Match model id with server (vLLM on 8000 uses google/gemma-4-31B-it; Ollama on 11434 uses gemma4:31b)
             ep_model = "gemma4:31b" if "11434" in endpoint else self.model
             payload = {
                 "model": ep_model,
                 "messages": messages,
-                "temperature": 0.15,
-                "max_tokens": 400
+                "temperature": settings.LLM_TEMPERATURE,
+                "seed": settings.LLM_SEED,
+                "max_tokens": settings.LLM_MAX_TOKENS,
             }
             try:
-                async with httpx.AsyncClient(timeout=timeout) as client:
+                async with httpx.AsyncClient(timeout=req_timeout) as client:
                     resp = await client.post(
                         f"{endpoint}/chat/completions",
                         json=payload,
@@ -517,12 +514,13 @@ Please analyze the error and provide a corrected, working build123d Python scrip
                     if resp.status_code == 200:
                         data = resp.json()
                         choice = data["choices"][0]["message"]
-                        content = choice.get("content", "")
+                        content = choice.get("content") or ""
+                        reasoning = choice.get("reasoning") or ""
                         # Handle models that put output in reasoning
-                        if not content and "reasoning" in choice:
-                            content = choice["reasoning"]
-                        elif "reasoning" in choice and "```python" in choice["reasoning"] and "```python" not in content:
-                            content = choice["reasoning"]
+                        if not content and reasoning:
+                            content = reasoning
+                        elif reasoning and "```python" in reasoning and "```python" not in content:
+                            content = reasoning
 
                         if content:
                             logger.info(f"AI inference response received from {endpoint} ({len(content)} chars)")

@@ -1,0 +1,23 @@
+{
+  "llm_settings": {
+    "model": "google/gemma-4-31B-it",
+    "endpoint": "http://127.0.0.1:8000/v1",
+    "fallback_endpoints": [
+      "http://127.0.0.1:8000/v1",
+      "http://192.168.11.86:8000/v1"
+    ],
+    "temperature": 0.1,
+    "seed": 42
+  },
+  "plan_parameters": {
+    "vertical_length": 100.0,
+    "horizontal_length": 80.0,
+    "width": 40.0,
+    "thickness": 5.0,
+    "bend_radius": 5.0,
+    "hole_diameter": 3.0,
+    "clearance": 20.0
+  },
+  "shape_type": "mechanical_bracket",
+  "tool": "build123d.script"
+}

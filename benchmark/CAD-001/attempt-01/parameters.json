@@ -1,0 +1,24 @@
+{
+  "llm_settings": {
+    "model": "google/gemma-4-31B-it",
+    "endpoint": "http://127.0.0.1:8000/v1",
+    "fallback_endpoints": [
+      "http://127.0.0.1:8000/v1",
+      "http://192.168.11.86:8000/v1"
+    ],
+    "temperature": 0.1,
+    "seed": 42
+  },
+  "plan_parameters": {
+    "num_teeth": 20,
+    "outer_diameter": 100.0,
+    "bore_diameter": 30.0,
+    "thickness": 8.0,
+    "keyway_width": 6.0,
+    "keyway_depth": 3.0,
+    "mounting_hole_diameter": 5.0,
+    "mounting_pcd": 60.0
+  },
+  "shape_type": "sprocket",
+  "tool": "build123d.script"
+}

@@ -1,0 +1,22 @@
+{
+  "tool": "build123d.script",
+  "shape_type": "flange",
+  "length_mm": null,
+  "width_mm": null,
+  "height_mm": null,
+  "diameter_mm": null,
+  "holes": [],
+  "features": [],
+  "parameters": {
+    "outer_diameter_mm": 150,
+    "thickness_mm": 12,
+    "center_bore_diameter_mm": 40,
+    "pcd_mm": 110,
+    "hole_count": 8,
+    "hole_diameter_mm": 12,
+    "counterbore_diameter_mm": 18,
+    "counterbore_depth_mm": 3
+  },
+  "python_script": "import math\nimport build123d as bd\n\n# Parameters\nOD = 150.0\nTHICKNESS = 12.0\nBORE_D = 40.0\nPCD = 110.0\nHOLE_COUNT = 8\nHOLE_D = 12.0\nCB_D = 18.0\nCB_DEPTH = 3.0\n\nwith bd.BuildPart() as part:\n    # Create the main flange disk\n    with bd.BuildSketch(bd.Plane.XY):\n        bd.Circle(radius=OD / 2)\n    bd.extrude(amount=THICKNESS)\n\n    # Create the central through bore\n    with bd.BuildSketch(bd.Plane.XY):\n        bd.Circle(radius=BORE_D / 2)\n    bd.extrude(amount=THICKNESS, mode=bd.Mode.SUBTRACT)\n\n    # Create the 8 equally spaced through holes\n    with bd.BuildSketch(bd.Plane.XY):\n        with bd.PolarLocations(radius=PCD / 2, count=HOLE_COUNT):\n            bd.Circle(radius=HOLE_D / 2)\n    bd.extrude(amount=THICKNESS, mode=bd.Mode.SUBTRACT)\n\n    # Create counterbores on 4 alternating holes\n    # We use a PolarLocation with count=4 and a starting angle to align with the first set of holes\n    with bd.BuildSketch(bd.Plane.XY.offset(THICKNESS / 2)):\n        with bd.PolarLocations(radius=PCD / 2, count=4, start_angle=0):\n            bd.Circle(radius=CB_D / 2)\n    # Extrude downwards from the top face\n    bd.extrude(amount=-CB_DEPTH, mode=bd.Mode.SUBTRACT)\n\nmodel = part.part",
+  "explanation": "The design is a circular flange plate created by extruding a disk and subtracting a central bore. Eight mounting holes are placed using a PolarLocations pattern on a 110mm PCD. To implement the counterbores on alternating holes, the script iterates through the generated holes and applies a secondary subtraction for every second hole, ensuring they are concentric and only 3mm deep from the top face."
+}

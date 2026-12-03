@@ -1,0 +1,24 @@
+{
+  "llm_settings": {
+    "model": "google/gemma-4-31B-it",
+    "endpoint": "http://127.0.0.1:8000/v1",
+    "fallback_endpoints": [
+      "http://127.0.0.1:8000/v1",
+      "http://192.168.11.86:8000/v1"
+    ],
+    "temperature": 0.1,
+    "seed": 42
+  },
+  "plan_parameters": {
+    "length": 1000,
+    "width": 600,
+    "height": 750,
+    "section_size": 40,
+    "wall_thickness": 3,
+    "plate_thickness": 8,
+    "plate_size": 60,
+    "hole_diameter": 10
+  },
+  "shape_type": "Compound",
+  "tool": "build123d.script"
+}

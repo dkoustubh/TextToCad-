@@ -1,0 +1,25 @@
+{
+  "llm_settings": {
+    "model": "google/gemma-4-31B-it",
+    "endpoint": "http://127.0.0.1:8000/v1",
+    "fallback_endpoints": [
+      "http://127.0.0.1:8000/v1",
+      "http://192.168.11.86:8000/v1"
+    ],
+    "temperature": 0.1,
+    "seed": 42
+  },
+  "plan_parameters": {
+    "overall_length": 200.0,
+    "main_diameter": 30.0,
+    "main_length": 120.0,
+    "end_diameter": 25.0,
+    "end_length": 40.0,
+    "keyway_width": 8.0,
+    "keyway_depth": 4.0,
+    "keyway_length": 80.0,
+    "chamfer_radius": 2.0
+  },
+  "shape_type": "industrial_drive_shaft",
+  "tool": "build123d.script"
+}

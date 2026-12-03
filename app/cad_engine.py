@@ -19,6 +19,11 @@ for cls in [bd.BuildPart, bd.BuildSketch]:
     if not hasattr(cls, "chamfer"):
         setattr(cls, "chamfer", staticmethod(lambda *args, **kwargs: bd.chamfer(*args, **kwargs)))
 
+for sketch_attr in ("Polyline", "Line", "Arc", "Spline", "make_face"):
+    if hasattr(bd, sketch_attr) and not hasattr(bd.BuildSketch, sketch_attr):
+        _fn = getattr(bd, sketch_attr)
+        setattr(bd.BuildSketch, sketch_attr, staticmethod(lambda *args, _f=_fn, **kwargs: _f(*args, **kwargs)))
+
 if hasattr(bd, "ShapeList"):
     if not hasattr(bd.ShapeList, "filter_by_length"):
         setattr(bd.ShapeList, "filter_by_length", lambda self, length: [e for e in self if abs(getattr(e, "length", 0) - length) < 1e-2])
@@ -61,10 +66,14 @@ class _PatchedLocation(_orig_location):
         return self._cm.__enter__()
     def __exit__(self, *args):
         return self._cm.__exit__(*args)
+def _is_valid_loc(loc: Any) -> bool:
+    return loc is not None and not isinstance(loc, bool)
+
+
 def _patched_rect(width=100.0, length=None, *args, **kwargs):
     h = length if length is not None else kwargs.pop("height", width)
     loc = kwargs.pop("center", kwargs.pop("location", kwargs.pop("pos", None)))
-    if loc is not None:
+    if _is_valid_loc(loc):
         with _orig_locations([loc]):
             return _orig_rect(width, h, *args, **kwargs)
     return _orig_rect(width, h, *args, **kwargs)
@@ -72,7 +81,7 @@ def _patched_rect(width=100.0, length=None, *args, **kwargs):
 def _patched_circle(radius=None, *args, **kwargs):
     r = radius if radius is not None else kwargs.pop("r", kwargs.pop("radius", 5.0))
     loc = kwargs.pop("center", kwargs.pop("location", kwargs.pop("pos", None)))
-    if loc is not None:
+    if _is_valid_loc(loc):
         with _orig_locations([loc]):
             return _orig_circle(radius=r, *args, **kwargs)
     return _orig_circle(radius=r, *args, **kwargs)
@@ -94,7 +103,7 @@ def _patched_slot(width=40.0, height=8.0, *args, **kwargs):
         w = h + 1e-3
 
     loc = kwargs.pop("center", kwargs.pop("location", kwargs.pop("pos", None)))
-    if loc is not None:
+    if _is_valid_loc(loc):
         with _orig_locations([loc]):
             return _orig_slot(width=w, height=h, rotation=rotation, *args, **kwargs)
     return _orig_slot(width=w, height=h, rotation=rotation, *args, **kwargs)
@@ -106,7 +115,7 @@ def _patched_cylinder(radius=10.0, height=20.0, *args, **kwargs):
     if "align" in kwargs and not isinstance(kwargs["align"], (bd.Align, tuple)):
         kwargs.pop("align", None)
     loc = kwargs.pop("center", kwargs.pop("location", kwargs.pop("loc", kwargs.pop("pos", None))))
-    if loc is not None:
+    if _is_valid_loc(loc):
         with _orig_locations([loc]):
             return _orig_cylinder(radius=radius, height=height, *args, **kwargs)
     return _orig_cylinder(radius=radius, height=height, *args, **kwargs)
@@ -118,10 +127,20 @@ def _patched_box(length=100.0, width=60.0, height=20.0, *args, **kwargs):
     if "align" in kwargs and not isinstance(kwargs["align"], (bd.Align, tuple)):
         kwargs.pop("align", None)
     loc = kwargs.pop("center", kwargs.pop("location", kwargs.pop("loc", kwargs.pop("pos", None))))
-    if loc is not None:
+    if _is_valid_loc(loc):
         with _orig_locations([loc]):
             return _orig_box(length, width, height, *args, **kwargs)
     return _orig_box(length, width, height, *args, **kwargs)
+
+
+if not hasattr(bd.BuildPart, "cylinder"):
+    setattr(bd.BuildPart, "cylinder", staticmethod(_patched_cylinder))
+if not hasattr(bd.BuildPart, "box"):
+    setattr(bd.BuildPart, "box", staticmethod(_patched_box))
+if not hasattr(bd.BuildPart, "cone"):
+    setattr(bd.BuildPart, "cone", staticmethod(lambda *a, **kw: bd.Cone(*a, **kw)))
+if not hasattr(bd.BuildPart, "sphere"):
+    setattr(bd.BuildPart, "sphere", staticmethod(lambda *a, **kw: bd.Sphere(*a, **kw)))
 
 def _patched_locations(*args, **kwargs):
     loc_list = []

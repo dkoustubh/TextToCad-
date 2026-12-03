@@ -1,0 +1,26 @@
+{
+  "llm_settings": {
+    "model": "google/gemma-4-31B-it",
+    "endpoint": "http://127.0.0.1:8000/v1",
+    "fallback_endpoints": [
+      "http://127.0.0.1:8000/v1",
+      "http://192.168.11.86:8000/v1"
+    ],
+    "temperature": 0.1,
+    "seed": 42
+  },
+  "plan_parameters": {
+    "BASE_L": 100.0,
+    "BASE_W": 50.0,
+    "BASE_T": 6.0,
+    "VERT_H": 100.0,
+    "VERT_W": 50.0,
+    "VERT_T": 6.0,
+    "HOLE_D": 8.0,
+    "SLOT_W": 8.0,
+    "SLOT_L": 30.0,
+    "HOLE_OFFSET": 10.0
+  },
+  "shape_type": "solid",
+  "tool": "build123d.script"
+}
