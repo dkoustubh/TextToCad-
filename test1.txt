@@ -1,0 +1,505 @@
+# REPRODUCIBLE TEXT-TO-3D CAD BENCHMARK
+## Standardized Test Prompts, Parameters & Engineering Acceptance Criteria
+
+### 1. Benchmark Configuration
+
+Use the following common parameters for all 10 test cases.
+
+| Parameter | Standard |
+|---|---|
+| Unit system | Millimetres (mm) |
+| Angular unit | Degrees |
+| Coordinate system | Right-handed XYZ |
+| Default modelling tolerance | 0.01 mm |
+| Dimension tolerance | ±0.05 mm |
+| Hole diameter tolerance | ±0.05 mm |
+| Position tolerance | ±0.10 mm |
+| Angular tolerance | ±0.1° |
+| Geometry kernel | OpenCascade |
+| CAD generation | build123d / OCP |
+| Output formats | STEP + STL |
+| STEP format | AP242 preferred, if supported |
+| LLM temperature | 0.1 |
+| Random seed | Fixed where supported |
+| Generation attempts | 3 maximum per test |
+| Source drawing | None; text-only generation |
+| Validation | Automated geometric inspection |
+
+Important: These are benchmark acceptance tolerances, not universal manufacturing tolerances. Do not use them to imply that a generated part is manufacturing-ready.
+
+For all tests, use the exact prompt provided below. Do not silently add missing requirements.
+
+---
+
+# 2. STANDARDIZED TEST CASES
+
+## TEST 01 — Industrial Chain Sprocket
+
+**Test ID:** CAD-001
+
+### Exact input prompt
+
+"Create a parametric industrial roller-chain sprocket with 20 equally spaced teeth, 100 mm outside diameter, 30 mm central bore, 8 mm thickness and a 6 mm wide keyway. Include four equally spaced mounting holes of 5 mm diameter on a 60 mm pitch-circle diameter. Use a mechanically consistent chain sprocket tooth profile, with the tooth geometry clearly distinguishable. All dimensions are in millimetres."
+
+### Parameters
+
+| Feature | Value |
+|---|---:|
+| Tooth count | 20 |
+| Outside diameter | 100 mm |
+| Central bore | 30 mm |
+| Thickness | 8 mm |
+| Keyway width | 6 mm |
+| Mounting holes | 4 |
+| Mounting hole diameter | 5 mm |
+| Mounting PCD | 60 mm |
+
+### Acceptance criteria
+
+- Exactly 20 teeth.
+- Teeth equally distributed.
+- Central bore present.
+- Keyway present and correctly positioned.
+- Four mounting holes present.
+- Mounting holes equally spaced.
+- Single valid solid.
+
+Engineering note: The exact roller-chain tooth profile requires chain standard, pitch, roller diameter and clearance information. The supplied dimensions alone do not define a standards-compliant sprocket. Treat this as a geometric benchmark, not a certified chain-meshing design.
+
+---
+
+## TEST 02 — L-Shaped Mounting Bracket
+
+**Test ID:** CAD-002
+
+### Exact input prompt
+
+"Create an L-shaped mechanical mounting bracket with 100 mm vertical length, 80 mm horizontal length, 40 mm width and 5 mm material thickness. Add two 3 mm diameter holes on the vertical plate and two 3 mm diameter holes on the horizontal plate. Position the holes symmetrically with 20 mm edge clearance and equal spacing. Use a 5 mm internal bend radius. Generate a single continuous solid."
+
+### Parameters
+
+| Feature | Value |
+|---|---:|
+| Vertical length | 100 mm |
+| Horizontal length | 80 mm |
+| Width | 40 mm |
+| Thickness | 5 mm |
+| Hole count | 4 |
+| Hole diameter | 3 mm |
+| Internal bend radius | 5 mm |
+| Hole edge clearance | 20 mm |
+
+### Acceptance criteria
+
+- Correct L-shaped geometry.
+- Two holes on each plate.
+- All holes through their respective plates.
+- Hole centres symmetrically positioned.
+- Continuous solid.
+- Bend radius measurable and verified.
+
+Resolve the hole coordinate interpretation explicitly in the CAD plan before generating geometry. Do not assume that ambiguous edge-clearance wording defines every hole position.
+
+---
+
+## TEST 03 — Conveyor Roller
+
+**Test ID:** CAD-003
+
+### Exact input prompt
+
+"Generate an industrial conveyor roller with a cylindrical outer tube of 500 mm length, 89 mm outer diameter and 3 mm wall thickness. Include a hollow internal shaft of 20 mm outer diameter and 12 mm inner diameter extending 25 mm beyond both ends. Add circular end caps connecting the tube to the shaft. Keep the tube and shaft concentric."
+
+### Parameters
+
+| Feature | Value |
+|---|---:|
+| Tube length | 500 mm |
+| Tube OD | 89 mm |
+| Wall thickness | 3 mm |
+| Tube ID | 83 mm |
+| Shaft OD | 20 mm |
+| Shaft ID | 12 mm |
+| Shaft extension | 25 mm per side |
+
+### Acceptance criteria
+
+- Correct hollow cylindrical tube.
+- Correct shaft dimensions.
+- 25 mm shaft extension on both sides.
+- Concentric tube and shaft.
+- End caps present.
+- Valid assembly or valid connected solid, according to the chosen construction method.
+
+---
+
+## TEST 04 — Bearing Housing
+
+**Test ID:** CAD-004
+
+### Exact input prompt
+
+"Create a mechanical bearing housing with a base plate measuring 120 mm by 80 mm and 10 mm thickness. Add a raised central housing with an external diameter of 70 mm and height of 35 mm. Create a central through bore of 35 mm diameter. Add four 10 mm diameter mounting holes in the base plate, positioned symmetrically with 90 mm spacing along the length and 50 mm spacing along the width. Add 3 mm fillets to the external housing edges."
+
+### Parameters
+
+| Feature | Value |
+|---|---:|
+| Base length | 120 mm |
+| Base width | 80 mm |
+| Base thickness | 10 mm |
+| Housing OD | 70 mm |
+| Housing height | 35 mm |
+| Bore diameter | 35 mm |
+| Mounting holes | 4 |
+| Mounting hole diameter | 10 mm |
+| Hole spacing X | 90 mm |
+| Hole spacing Y | 50 mm |
+| Fillet radius | 3 mm |
+
+### Acceptance criteria
+
+- Correct base plate.
+- Raised housing.
+- Central through bore.
+- Four mounting holes.
+- Correct hole spacing.
+- Correct housing height.
+- Valid solid.
+
+---
+
+## TEST 05 — Conveyor Side Guide Bracket
+
+**Test ID:** CAD-005
+
+### Exact input prompt
+
+"Create an adjustable conveyor side guide support bracket with a 100 mm long, 50 mm wide and 6 mm thick base plate. Add a vertical support plate measuring 100 mm high, 50 mm wide and 6 mm thick. Provide four 8 mm diameter mounting holes on the base plate, arranged symmetrically. Add two vertical adjustment slots, each 8 mm wide and 30 mm long, with rounded ends, on the vertical support plate. Use a 90-degree connection between the plates."
+
+### Parameters
+
+| Feature | Value |
+|---|---:|
+| Base length | 100 mm |
+| Base width | 50 mm |
+| Base thickness | 6 mm |
+| Vertical height | 100 mm |
+| Vertical width | 50 mm |
+| Vertical thickness | 6 mm |
+| Base holes | 4 |
+| Hole diameter | 8 mm |
+| Adjustment slots | 2 |
+| Slot width | 8 mm |
+| Slot overall length | 30 mm |
+
+### Acceptance criteria
+
+- Correct perpendicular plates.
+- Four base holes.
+- Two vertical slots.
+- Slots have semicircular ends.
+- Correct slot width and overall length.
+- Single continuous solid.
+
+---
+
+## TEST 06 — Stepped Shaft with Keyway
+
+**Test ID:** CAD-006
+
+### Exact input prompt
+
+"Generate a stepped industrial drive shaft with an overall length of 200 mm. The main shaft section must have a diameter of 30 mm and a length of 120 mm. Add two end sections of 40 mm length each with a diameter of 25 mm. Create a 8 mm wide, 4 mm deep keyway on the main shaft section with a length of 80 mm. Add 2 mm chamfers on both external shaft ends."
+
+### Parameters
+
+| Feature | Value |
+|---|---:|
+| Total length | 200 mm |
+| Main diameter | 30 mm |
+| Main section length | 120 mm |
+| End diameter | 25 mm |
+| Each end length | 40 mm |
+| Keyway width | 8 mm |
+| Keyway depth | 4 mm |
+| Keyway length | 80 mm |
+| Chamfer | 2 mm |
+
+### Acceptance criteria
+
+- Correct stepped profile.
+- Total length exactly 200 mm.
+- Main diameter correct.
+- Both end diameters correct.
+- Keyway correctly positioned.
+- Keyway depth and length verified.
+- End chamfers present.
+
+---
+
+## TEST 07 — Circular Flange Plate
+
+**Test ID:** CAD-007
+
+### Exact input prompt
+
+"Create a circular mechanical flange plate with an outside diameter of 150 mm and thickness of 12 mm. Add a central through bore of 40 mm diameter. Create eight equally spaced through holes of 12 mm diameter on a pitch-circle diameter of 110 mm. Add four equally spaced shallow counterbores of 18 mm diameter and 3 mm depth, concentric with four alternating mounting holes."
+
+### Parameters
+
+| Feature | Value |
+|---|---:|
+| Outside diameter | 150 mm |
+| Thickness | 12 mm |
+| Central bore | 40 mm |
+| Mounting holes | 8 |
+| Hole diameter | 12 mm |
+| PCD | 110 mm |
+| Counterbores | 4 |
+| Counterbore diameter | 18 mm |
+| Counterbore depth | 3 mm |
+
+### Acceptance criteria
+
+- Correct circular flange.
+- Central bore.
+- Eight equally spaced mounting holes.
+- Correct PCD.
+- Four counterbores.
+- Counterbores concentric with alternating holes.
+- All through holes fully penetrate the plate.
+
+---
+
+## TEST 08 — Conveyor Support Frame
+
+**Test ID:** CAD-008
+
+### Exact input prompt
+
+"Create a rectangular conveyor support frame with an overall length of 1000 mm, width of 600 mm and height of 750 mm. Use square hollow structural sections measuring 40 mm by 40 mm with 3 mm wall thickness. Include four vertical legs, two longitudinal upper beams, two transverse upper beams and four lower cross-braces. Add 8 mm thick mounting plates at the top of each vertical leg with two 10 mm mounting holes per plate. Model the frame as an assembly with separate structural members and mounting plates."
+
+### Parameters
+
+| Feature | Value |
+|---|---:|
+| Frame length | 1000 mm |
+| Frame width | 600 mm |
+| Frame height | 750 mm |
+| SHS outer size | 40 × 40 mm |
+| Wall thickness | 3 mm |
+| Vertical legs | 4 |
+| Upper longitudinal beams | 2 |
+| Upper transverse beams | 2 |
+| Lower cross-braces | 4 |
+| Mounting plate thickness | 8 mm |
+| Holes per mounting plate | 2 |
+| Hole diameter | 10 mm |
+
+### Acceptance criteria
+
+- Correct overall envelope.
+- Four vertical legs.
+- Correct structural members.
+- Hollow profiles.
+- Four mounting plates.
+- Eight mounting holes.
+- Assembly component hierarchy.
+- No unintended intersections or disconnected structural members.
+
+---
+
+## TEST 09 — Pillow Block Bearing Support
+
+**Test ID:** CAD-009
+
+### Exact input prompt
+
+"Create a pillow block bearing support with a base plate of 140 mm length, 60 mm width and 10 mm thickness. Add a raised bearing housing measuring 70 mm in diameter and 35 mm in height. Create a central bore of 30 mm diameter. Add two 12 mm diameter mounting holes on the base plate, with 100 mm centre-to-centre spacing. Make the housing symmetric about the base plate centreline."
+
+### Parameters
+
+| Feature | Value |
+|---|---:|
+| Base length | 140 mm |
+| Base width | 60 mm |
+| Base thickness | 10 mm |
+| Housing diameter | 70 mm |
+| Housing height | 35 mm |
+| Bore diameter | 30 mm |
+| Mounting holes | 2 |
+| Mounting hole diameter | 12 mm |
+| Hole spacing | 100 mm |
+
+### Acceptance criteria
+
+- Correct base.
+- Raised housing.
+- Central bore.
+- Two mounting holes.
+- Symmetrical geometry.
+- Correct overall dimensions.
+- Valid solid.
+
+---
+
+## TEST 10 — Conveyor Drive Assembly
+
+**Test ID:** CAD-010
+
+### Exact input prompt
+
+"Generate a parametric conveyor drive assembly consisting of a 300 mm long drive shaft with a 30 mm main diameter, two bearing support housings, two 20-tooth chain sprockets with 100 mm outside diameter and 30 mm central bore, and a conveyor drive roller measuring 400 mm length and 89 mm outside diameter. Include mounting brackets for the bearing housings. Position the sprockets symmetrically near the two ends of the shaft and ensure the shaft, sprockets, bearing housings and roller are correctly aligned. Represent each major component as a separate assembly component."
+
+### Parameters
+
+| Feature | Value |
+|---|---:|
+| Drive shaft length | 300 mm |
+| Shaft diameter | 30 mm |
+| Bearing supports | 2 |
+| Sprockets | 2 |
+| Sprocket teeth | 20 each |
+| Sprocket OD | 100 mm |
+| Sprocket bore | 30 mm |
+| Roller length | 400 mm |
+| Roller OD | 89 mm |
+| Assembly components | Separate parts |
+
+### Acceptance criteria
+
+- All components generated.
+- Correct component count.
+- Correct component dimensions.
+- Both sprockets aligned with shaft.
+- Bearing supports positioned consistently.
+- Roller and shaft alignment verified.
+- Assembly hierarchy present.
+- No unintended component collisions.
+
+The prompt does not define exact bearing positions, roller mounting arrangement or chain alignment. Record these as engineering assumptions and do not silently invent them as specified requirements.
+
+---
+
+# 3. REPRODUCIBILITY PROTOCOL
+
+For every test:
+
+1. Reset the CAD generation session.
+2. Use the exact standardized prompt.
+3. Use the same configured LLM and inference settings.
+4. Generate a fresh CAD plan.
+5. Validate the CAD plan before execution.
+6. Generate geometry.
+7. Export STEP and STL.
+8. Reimport STEP into a fresh document.
+9. Run geometric validation.
+10. Save all results.
+
+Run three attempts per test using the same prompt and settings.
+
+Do not reuse previous generated geometry or manually repair the model before scoring.
+
+If the AI uses random generation, record the seed and all generation parameters. If the seed cannot be fixed, record that limitation.
+
+Save each attempt independently:
+
+benchmark/
+  CAD-001/
+    attempt-01/
+      prompt.txt
+      parameters.json
+      cad_plan.json
+      model.step
+      model.stl
+      validation.json
+      preview.png
+      logs.txt
+    attempt-02/
+    attempt-03/
+    results.json
+
+Repeat this structure for all ten test cases.
+
+---
+
+# 4. AUTOMATED GEOMETRY VALIDATION
+
+Use OpenCascade to measure the generated models.
+
+Extract:
+
+- Bounding box.
+- Volume.
+- Surface area.
+- Number of solids.
+- Number of shells.
+- Number of faces.
+- Number of edges.
+- Hole count where reliably detectable.
+- Cylindrical face radii.
+- Cylindrical axis positions.
+- Feature locations.
+- Body validity.
+
+For assemblies, inspect individual components separately.
+
+Do not use raw face count as a universal correctness metric. Different valid modelling strategies may produce different face counts.
+
+Compare expected and actual values using explicit tolerances.
+
+---
+
+# 5. SCORING METHODOLOGY
+
+Use this weighted scoring system:
+
+| Metric | Weight |
+|---|---:|
+| Dimensional accuracy | 25% |
+| Feature completeness | 25% |
+| Shape correctness | 20% |
+| Geometric validity | 15% |
+| Parametric editability | 10% |
+| Export integrity | 5% |
+| Total | 100% |
+
+A model must not receive a high score merely because it looks similar.
+
+Missing critical holes, incorrect bores, incorrect tooth counts or failed geometry validity checks must be highlighted separately.
+
+Report both overall scores and critical engineering failures.
+
+---
+
+# 6. FINAL BENCHMARK REPORT
+
+Generate:
+
+CAD_BENCHMARK_REPORT.md
+
+Include:
+
+- All 10 standardized prompts.
+- All 30 generation attempts.
+- Expected vs actual measurements.
+- Individual feature validation.
+- STEP round-trip validation.
+- Generation time.
+- LLM settings.
+- Errors and warnings.
+- Scores.
+- Before-and-after comparisons.
+- Identified system weaknesses.
+- Improvements implemented.
+
+Also create a machine-readable summary:
+
+benchmark_summary.json
+
+The benchmark must be repeatable after future changes to the CAD engine.
+
+IMPORTANT: Do not alter the benchmark prompts or expected parameters to make the system pass. If an engineering specification is ambiguous or physically inconsistent, flag it and resolve the ambiguity before scoring.
+
+The objective is to measure genuine text-to-CAD engineering capability, not to produce ten attractive-looking renders.

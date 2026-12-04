@@ -1,0 +1,466 @@
+# TASK: CREATE A COMPLETE TECHNICAL ARCHITECTURE & END-TO-END WORKFLOW PDF
+
+## Project: ATS AI-Powered Text-to-3D Mechanical CAD Designer
+
+I want you to create a professionally designed, technically detailed PDF that explains the complete internal workflow of our existing AI-powered Mechanical CAD generation project.
+
+**PDF filename:**
+`ATS_AI_CAD_Technical_Workflow_Architecture.pdf`
+
+**Save location:**
+`/Users/admin/Desktop/CAD/`
+
+### OBJECTIVE
+
+The PDF will be presented to a technical IT professional.
+
+It must explain exactly how our application transforms a natural-language mechanical engineering description into an actual parametric 3D CAD model.
+
+I want the explanation to start from the moment a user enters a text prompt and continue through every internal processing stage until the final 3D model is generated, validated, displayed and exported.
+
+Do not create a generic AI-to-CAD architecture.
+
+Inspect our actual source code and explain the architecture that is genuinely implemented in this project.
+
+---
+
+# SECTION 1: SYSTEM OVERVIEW
+
+Explain the complete application architecture:
+
+- Frontend and user interface.
+- Backend and API layer.
+- Gemma 31B / Mistral inference.
+- Mechanical intent recognition.
+- CAD planning agent.
+- Structured CAD JSON.
+- Parametric component library.
+- build123d.
+- OpenCascade / OCP.
+- Geometry validation.
+- Model storage and version management.
+- Interactive 3D visualization.
+- STEP/STL export.
+- Autodesk Inventor / MCP integration, if implemented.
+
+Include a high-level architecture diagram.
+
+# SECTION 2: END-TO-END WORKFLOW
+
+Create a detailed numbered flowchart covering the following stages.
+
+### STEP 1 – User Input
+
+User enters a natural-language instruction.
+
+Example:
+
+"Create an industrial metal mounting plate with four mounting holes."
+
+Explain how the frontend captures the input and sends it to the backend.
+
+### STEP 2 – API Request Processing
+
+Explain:
+- API endpoint.
+- Request validation.
+- User/session context.
+- Current model identification.
+- Request routing.
+
+Show the actual API or backend module responsible.
+
+### STEP 3 – AI Inference
+
+Explain how Gemma 31B or Mistral receives the prompt.
+
+Describe:
+- Prompt construction.
+- System instructions.
+- Context injection.
+- Model inference.
+- Structured response generation.
+
+Explain how the system understands that the user wants a mounting plate rather than an unrelated shape.
+
+### STEP 4 – Mechanical Intent Recognition
+
+Explain how the AI identifies:
+
+- Component category.
+- Mechanical purpose.
+- Geometry type.
+- Required features.
+- Optional features.
+- Missing dimensions.
+- User-defined dimensions.
+
+Show how the component is classified.
+
+### STEP 5 – Dimension Inference
+
+Explain how the application selects provisional dimensions when the user does not provide measurements.
+
+Example:
+
+Length: 150 mm
+Width: 100 mm
+Thickness: 6 mm
+Hole count: 4
+Hole diameter: 8 mm
+
+Clearly explain whether these values originate from templates, AI inference or explicit user instructions.
+
+### STEP 6 – CAD Planning
+
+Explain how the natural-language description is converted into a structured CAD plan.
+
+Include an actual JSON example from our implementation.
+
+Explain:
+- Component parameters.
+- Feature definitions.
+- Geometric operations.
+- Dependencies.
+- Assumptions.
+- Validation before execution.
+
+### STEP 7 – Parametric Component Selection
+
+Explain how the system selects an appropriate component template.
+
+Examples:
+- Metal plate.
+- L-bracket.
+- Conveyor roller.
+- Sprocket.
+- Bearing housing.
+- Shaft.
+
+Explain how templates are reused and customized.
+
+### STEP 8 – Geometry Generation
+
+Explain how our CAD engine executes the structured plan.
+
+Describe the roles of:
+
+- Python.
+- build123d.
+- OpenCascade.
+- OCP.
+
+Explain operations such as:
+- Sketch creation.
+- Extrusion.
+- Revolve.
+- Boolean operations.
+- Hole creation.
+- Fillets.
+- Chamfers.
+- Patterns.
+- Solid generation.
+
+Include a diagram showing how structured parameters become actual B-Rep geometry.
+
+### STEP 9 – Geometry Validation
+
+Explain how the generated geometry is checked.
+
+Include:
+- Solid validity.
+- Bounding box.
+- Dimensions.
+- Volume.
+- Face and edge topology.
+- Missing features.
+- Geometric errors.
+- STEP export integrity.
+
+Show the validation and error-recovery flowchart.
+
+### STEP 10 – Model Storage and Versioning
+
+Explain:
+- How generated models are saved.
+- How parameters are stored.
+- How feature history is maintained.
+- How model IDs are managed.
+- How versions are created.
+- How undo and redo work, if implemented.
+
+### STEP 11 – 3D Visualization
+
+Explain how the generated geometry reaches the frontend.
+
+Include:
+- Geometry conversion.
+- Preview file format.
+- Three.js or the actual viewer technology used.
+- Browser rendering.
+- Orbit, zoom and pan.
+- Model interaction.
+
+Identify the actual frontend components responsible.
+
+### STEP 12 – Conversational Modification
+
+Explain how subsequent instructions modify the existing model.
+
+Example:
+
+Initial prompt:
+"Create a metal mounting plate."
+
+Second prompt:
+"Add four mounting holes."
+
+Third prompt:
+"Increase thickness to 10 mm."
+
+Explain:
+- Context retrieval.
+- Existing parameter loading.
+- Modification planning.
+- Feature updates.
+- Geometry regeneration.
+- Version creation.
+- Preview refresh.
+
+Include a separate conversational modification flowchart.
+
+### STEP 13 – Final CAD Export
+
+Explain:
+- STEP export.
+- STL export.
+- File generation.
+- Download process.
+- Reimport validation.
+- Autodesk Inventor compatibility.
+
+Explain what happens when the user requests a final engineering CAD file.
+
+---
+
+# SECTION 3: COMPLETE ARCHITECTURE DIAGRAMS
+
+Create the following professional diagrams:
+
+1. Overall application architecture.
+2. Text prompt to 3D model workflow.
+3. AI inference and mechanical intent recognition.
+4. Structured CAD planning pipeline.
+5. build123d / OpenCascade geometry generation.
+6. Geometry validation and error recovery.
+7. Conversational modification workflow.
+8. Frontend visualization and export workflow.
+9. Complete deployment architecture.
+10. External integrations and data flow.
+
+Use Mermaid, Graphviz or another suitable diagramming technology.
+
+Render diagrams as high-resolution graphics inside the PDF.
+
+Use clear component names, directional arrows, decision nodes and legends.
+
+Distinguish between:
+- Frontend operations.
+- Backend operations.
+- AI inference.
+- Geometry processing.
+- Storage.
+- External integrations.
+
+# SECTION 4: TECHNOLOGY STACK
+
+Create a technology stack table.
+
+| Layer | Technology | Responsibility |
+|---|---|---|
+| Frontend | Actual implementation | User interface |
+| Backend | Actual implementation | API and orchestration |
+| AI inference | Gemma / Mistral | Mechanical reasoning |
+| CAD planning | Actual implementation | Structured CAD plan |
+| Geometry engine | build123d | Parametric modelling |
+| Geometry kernel | OpenCascade / OCP | B-Rep geometry |
+| Visualization | Actual implementation | 3D browser preview |
+| Storage | Actual implementation | Models and parameters |
+| Export | Actual implementation | STEP / STL |
+| Integration | Inventor / MCP | CAD automation |
+
+Do not assume technologies that are not present in the codebase.
+
+# SECTION 5: ACTUAL CODEBASE MAPPING
+
+This is especially important for a technical audience.
+
+For each major workflow stage, identify:
+
+- Actual source file.
+- Module or class.
+- Function name.
+- Input.
+- Output.
+- Dependencies.
+- Internal processing.
+
+Provide a codebase mapping table.
+
+Example:
+
+| Workflow stage | Source file | Function | Responsibility |
+|---|---|---|---|
+| Prompt handling | Actual file | Actual function | Receives user prompt |
+| AI inference | Actual file | Actual function | Calls LLM |
+| CAD planning | Actual file | Actual function | Creates CAD plan |
+| Geometry generation | Actual file | Actual function | Generates solid |
+| Validation | Actual file | Actual function | Checks geometry |
+| Export | Actual file | Actual function | Creates STEP |
+
+Never invent file paths or function names.
+
+# SECTION 6: EXAMPLE END-TO-END EXECUTION
+
+Walk through one actual example:
+
+User enters:
+
+"Create a metal mounting plate."
+
+Show:
+
+1. Original input.
+2. API request.
+3. AI interpretation.
+4. Component classification.
+5. Default parameter selection.
+6. Structured CAD JSON.
+7. Geometry generation operations.
+8. Validation results.
+9. Model preview.
+10. STEP export.
+
+Then demonstrate a modification:
+
+"Add four 8 mm mounting holes and increase thickness to 10 mm."
+
+Explain the exact processing changes.
+
+Use actual execution logs and outputs where available.
+
+# SECTION 7: PERFORMANCE AND RESOURCE FLOW
+
+Explain:
+
+- Where GPU inference happens.
+- How Gemma 31B / Mistral are accessed.
+- Whether inference is local or remote.
+- CPU usage during geometry generation.
+- Memory requirements.
+- Geometry processing time.
+- API communication.
+- File storage.
+- Browser rendering.
+
+Include actual performance measurements if available.
+
+Do not fabricate benchmarks.
+
+# SECTION 8: FAILURE HANDLING
+
+Explain what happens when:
+
+- AI returns invalid JSON.
+- Component recognition fails.
+- Dimensions are missing.
+- Geometry generation fails.
+- OpenCascade returns invalid topology.
+- STEP export fails.
+- Browser preview fails.
+- Inference server becomes unavailable.
+
+Show the error-handling and retry flowchart.
+
+# SECTION 9: DEPLOYMENT ARCHITECTURE
+
+Show how the frontend, backend, AI inference server and CAD engine communicate.
+
+Explain:
+- Service boundaries.
+- API calls.
+- Network communication.
+- MCP communication.
+- File transfers.
+- External Autodesk Inventor connection.
+
+Clearly distinguish the current deployment from a proposed future deployment.
+
+# SECTION 10: FINAL TECHNICAL SUMMARY
+
+Conclude with:
+
+- Complete system workflow.
+- Main technologies.
+- AI responsibilities.
+- CAD engine responsibilities.
+- Geometry validation.
+- Model modification.
+- Export.
+- Current limitations.
+- Future architecture improvements.
+
+---
+
+# PDF DESIGN REQUIREMENTS
+
+Create a premium technical architecture document.
+
+Use:
+- Professional engineering documentation style.
+- A4 page format.
+- Corporate colour palette.
+- Consistent typography.
+- Page numbers.
+- Headers and footers.
+- Table of contents.
+- Section numbering.
+- High-resolution architecture diagrams.
+- Readable tables.
+- Code snippets.
+- Actual application screenshots.
+
+The PDF must be suitable for explaining the system to a software architect, AI engineer or technical IT manager.
+
+Do not make it overly simplified.
+
+Explain the actual internal processing and the relationship between each technology.
+
+# FINAL DELIVERABLE
+
+Save the completed PDF at:
+
+`/Users/admin/Desktop/CAD/ATS_AI_CAD_Technical_Workflow_Architecture.pdf`
+
+Also save the editable Markdown source:
+
+`/Users/admin/Desktop/CAD/ATS_AI_CAD_Technical_Workflow_Architecture.md`
+
+Store diagram source files in:
+
+`/Users/admin/Desktop/CAD/TECHNICAL_ARCHITECTURE_DIAGRAMS/`
+
+Verify the PDF opens correctly and all diagrams, tables and code examples are readable.
+
+## STRICT REQUIREMENTS
+
+- Inspect the actual source code before preparing the document.
+- Explain the real implementation, not a hypothetical architecture.
+- Never fabricate source files, functions, integrations or performance figures.
+- Mark planned features separately from implemented features.
+- Use actual project screenshots and logs where available.
+- Do not modify the existing application.
+- Do not stop after preparing the flowchart source code.
+- Generate the final PDF.
+
+**FINAL OBJECTIVE: I want a technical person to read this PDF and understand exactly how our application converts a simple mechanical text description into a validated, editable 3D CAD model, including every AI, backend, geometry and visualization stage.**

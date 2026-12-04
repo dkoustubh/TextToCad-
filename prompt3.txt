@@ -1,0 +1,583 @@
+# URGENT MASTER TASK: TRANSFORM OUR PROJECT INTO AN INTELLIGENT CONVERSATIONAL MECHANICAL CAD DESIGNER
+
+## Objective
+
+Our management demonstration is tomorrow.
+
+I want you to upgrade our existing Text-to-3D CAD project so that a non-technical manager can simply type a mechanical component description and immediately receive a recognizable 3D mechanical design.
+
+The manager should NOT need to provide detailed dimensions, engineering drawings or complicated CAD instructions initially.
+
+For example:
+
+- "Create a metal plate."
+- "Make an L-shaped bracket."
+- "Generate a conveyor roller."
+- "Create a sprocket."
+- "Make a bearing support."
+- "Create a conveyor mounting frame."
+- "Design a sensor mounting bracket."
+
+The application should understand the mechanical intent, choose reasonable provisional dimensions, generate an actual 3D model and display it in the browser.
+
+After generation, the manager should be able to refine the same design conversationally:
+
+- "Make it thicker."
+- "Add four mounting holes."
+- "Increase the length to 200 mm."
+- "Add rounded edges."
+- "Make the central hole bigger."
+- "Add two slots."
+- "Make the bracket stronger."
+- "Create another version."
+
+The system must preserve the existing model and modify it instead of starting over unnecessarily.
+
+**The objective is to make the application feel like an AI mechanical design engineer.**
+
+---
+
+# PHASE 1: AUDIT AND PRESERVE THE EXISTING PROJECT
+
+Before implementing anything:
+
+1. Inspect the entire existing project.
+2. Understand its frontend, backend and CAD generation pipeline.
+3. Inspect existing LLM integrations.
+4. Inspect Gemma 31B / Mistral connectivity.
+5. Inspect build123d and OpenCascade implementation.
+6. Inspect STEP/STL/GLB exports.
+7. Inspect existing model preview functionality.
+8. Inspect Autodesk Inventor and MCP integrations.
+9. Identify reusable modules and incomplete features.
+
+Do not replace working components.
+
+Do not create a separate application.
+
+Work directly inside the existing project.
+
+# PHASE 2: STUDY EXTERNAL OPEN-SOURCE PROJECTS
+
+Evaluate these repositories for reusable architectural ideas and compatible implementations.
+
+### Reference 1: Agent-CAD
+https://github.com/Jane-o-O-o-O/Agent-CAD
+
+Study:
+- Natural-language CAD generation.
+- Typed CAD intermediate representation.
+- Conversational editing.
+- Revision tracking.
+- Geometry verification.
+- Browser workbench.
+
+### Reference 2: Cadara
+https://github.com/pulakit001/cadara-text-to-cad
+
+Study:
+- Multi-stage AI CAD agent.
+- LLM-generated build123d geometry.
+- Error correction.
+- Persistent model context.
+- Parametric generation.
+
+### Reference 3: CADAI
+https://github.com/Add1ct1ve/CADAI
+
+Study:
+- Build123d-specific AI models.
+- CAD-focused prompts.
+- Fine-tuning strategies.
+- Natural-language geometry generation.
+
+### Reference 4: CadQuery
+https://github.com/CadQuery/cadquery
+
+Study:
+- Parametric component modelling.
+- Mechanical features.
+- STEP export.
+- Assembly modelling.
+
+### Reference 5: TextToCAD
+https://github.com/essll/TextToCad
+
+Study:
+- Local AI inference.
+- Gemma integration.
+- OpenCascade validation.
+- Browser-based CAD workspace.
+
+IMPORTANT:
+
+These repositories are references, not instructions to replace our application.
+
+Inspect their licenses, compatibility, dependencies and actual functionality before integrating anything.
+
+Do not copy proprietary code or install unnecessary alternative geometry kernels.
+
+Prefer our existing build123d / OpenCascade infrastructure.
+
+# PHASE 3: IMPLEMENT INTELLIGENT MECHANICAL INTENT RECOGNITION
+
+This is the highest-priority requirement.
+
+Create a Mechanical Intent Recognition Engine.
+
+The engine must interpret natural-language descriptions and classify them into mechanical component categories.
+
+Support:
+
+1. Metal plates.
+2. Mounting plates.
+3. L-brackets.
+4. U-brackets.
+5. Sprockets.
+6. Conveyor rollers.
+7. Drive shafts.
+8. Bearing housings.
+9. Pillow blocks.
+10. Flanges.
+11. Conveyor side guides.
+12. Conveyor frames.
+13. Sensor mounting brackets.
+14. Structural supports.
+15. Couplings.
+16. Spacers.
+17. Bushes.
+18. Washers.
+19. Mechanical blocks.
+20. Custom conveyor components.
+
+For each category, determine:
+- Component type.
+- Mechanical purpose.
+- Basic geometry.
+- Typical features.
+- Required dimensions.
+- Optional dimensions.
+- Suitable default dimensions.
+- Applicable parametric template.
+
+Use Gemma 31B or Mistral for understanding and planning.
+
+Use deterministic code for generating geometry.
+
+Do not ask the user for every dimension.
+
+If dimensions are absent, choose sensible provisional dimensions based on a configurable template library.
+
+Display the assumptions to the user.
+
+# PHASE 4: CREATE A PARAMETRIC COMPONENT LIBRARY
+
+Create a reusable industrial component library.
+
+Prioritize conveyor-related mechanical components.
+
+Suggested directory:
+
+component_library/
+    plates/
+    brackets/
+    rollers/
+    sprockets/
+    shafts/
+    bearing_housings/
+    flanges/
+    conveyor_frames/
+    sensor_mounts/
+    mechanical_accessories/
+
+Each component template must support:
+
+- Default dimensions.
+- User-defined dimensions.
+- Optional features.
+- Feature combinations.
+- Parametric rebuilding.
+- Geometry validation.
+- STEP export.
+
+Examples:
+
+Metal plate:
+- Length.
+- Width.
+- Thickness.
+- Hole count.
+- Hole diameter.
+- Hole positions.
+- Corner radius.
+
+L-bracket:
+- Vertical length.
+- Horizontal length.
+- Width.
+- Thickness.
+- Bend radius.
+- Mounting holes.
+- Slots.
+
+Conveyor roller:
+- Length.
+- Outer diameter.
+- Tube thickness.
+- Shaft diameter.
+- End caps.
+
+Sprocket:
+- Tooth count.
+- Outside diameter.
+- Bore diameter.
+- Thickness.
+- Keyway.
+
+For complex components such as sprockets, use mechanically meaningful geometry and clearly label assumptions where chain standards or tooth-profile specifications are missing.
+
+# PHASE 5: CONVERSATIONAL CAD MODIFICATION
+
+This feature is essential for tomorrow's demonstration.
+
+Implement persistent model context.
+
+Every generated model should retain:
+
+- Model ID.
+- Component category.
+- Parameter JSON.
+- Feature history.
+- Geometry file location.
+- Current model version.
+- Previous model versions.
+- Original user prompt.
+
+The modification engine must understand references to the existing model.
+
+Example:
+
+USER:
+Create a metal mounting plate.
+
+AI:
+Generated a provisional mounting plate measuring 150 × 100 × 6 mm.
+
+USER:
+Add four 8 mm mounting holes.
+
+AI:
+Added four mounting holes.
+
+USER:
+Make it 10 mm thick.
+
+AI:
+Updated the plate thickness.
+
+USER:
+Round the corners.
+
+AI:
+Added corner fillets.
+
+USER:
+Undo the last modification.
+
+AI:
+Restored the previous version.
+
+Each modification must update the existing parameter set and regenerate the model.
+
+Implement undo, redo and version history.
+
+Do not lose previous design states.
+
+# PHASE 6: BUILD AN INTELLIGENT CAD PLANNING AGENT
+
+Use structured CAD JSON rather than unrestricted AI-generated code.
+
+Example:
+
+{
+  "component_type": "mounting_plate",
+  "units": "mm",
+  "parameters": {
+    "length": 150,
+    "width": 100,
+    "thickness": 6,
+    "hole_count": 4,
+    "hole_diameter": 8
+  },
+  "features": [
+    {
+      "type": "base_plate",
+      "operation": "create"
+    },
+    {
+      "type": "mounting_holes",
+      "operation": "cut"
+    }
+  ],
+  "assumptions": [
+    "Dimensions are provisional defaults."
+  ]
+}
+
+Validate the CAD plan against a strict schema.
+
+The CAD engine should execute approved operations.
+
+Implement a repair mechanism:
+
+LLM planning
+    |
+CAD plan validation
+    |
+Geometry generation
+    |
+OpenCascade validation
+    |
+If failed: send error feedback to LLM
+    |
+Retry with corrected parameters
+    |
+Return validated model
+
+Set reasonable retry and time limits.
+
+Never execute unrestricted generated code directly in the main application process.
+
+# PHASE 7: IMPROVE THE USER INTERFACE
+
+Create a professional AI Mechanical CAD Workspace.
+
+LEFT PANEL:
+- AI conversation.
+- Prompt input.
+- Suggested mechanical components.
+- Modification history.
+- Model generation status.
+
+CENTRE PANEL:
+- Large interactive 3D model.
+- Orbit.
+- Pan.
+- Zoom.
+- Isometric view.
+- Front view.
+- Top view.
+- Side view.
+- Fit to screen.
+- Wireframe option.
+
+RIGHT PANEL:
+- Component properties.
+- Dimensions.
+- Feature tree.
+- AI assumptions.
+- Validation status.
+- Export options.
+
+Display:
+- Model version.
+- Component name.
+- Generation time.
+- Solid validity.
+- Bounding dimensions.
+
+Do not create decorative controls that do not work.
+
+# PHASE 8: FEATURE TREE AND PARAMETER EDITOR
+
+Display actual CAD operations.
+
+Example:
+
+Mounting Plate
+  ├── Base Sketch
+  ├── Extrusion: 6 mm
+  ├── Mounting Hole Pattern
+  │     ├── Hole 1
+  │     ├── Hole 2
+  │     ├── Hole 3
+  │     └── Hole 4
+  └── Edge Fillet: 2 mm
+
+Allow supported parameters to be modified directly.
+
+When a parameter changes, rebuild the actual model.
+
+The feature tree must represent real operations, not fake UI entries.
+
+# PHASE 9: INDUSTRIAL CONVEYOR DESIGN VALUE ADDITION
+
+Add a dedicated conveyor engineering component library.
+
+Prioritize:
+
+- Drive rollers.
+- Idler rollers.
+- Chain sprockets.
+- Bearing supports.
+- Conveyor mounting brackets.
+- Side guide supports.
+- Sensor mounting brackets.
+- Lifter structures.
+- Conveyor frames.
+- Shafts.
+- Flanges.
+- Chain guides.
+- Structural plates.
+- Guarding components.
+
+Allow users to create these through natural-language prompts.
+
+Where appropriate, support multiple components as assemblies.
+
+# PHASE 10: VISUAL QUALITY AND MODEL PREVIEW
+
+Make the generated designs visually understandable.
+
+Add:
+- Metallic appearance.
+- Aluminium material preset.
+- Stainless steel appearance.
+- Painted steel appearance.
+- Separate assembly component colours.
+- Proper lighting.
+- Shadows.
+- Neutral CAD background.
+- Smooth camera movement.
+- High-quality model rendering.
+
+The preview must represent the actual generated CAD geometry.
+
+Do not substitute AI-generated pictures for actual CAD models.
+
+# PHASE 11: TESTING AND DEMONSTRATION READINESS
+
+Run these exact prompts:
+
+1. Create a metal plate.
+2. Create an industrial mounting bracket.
+3. Create an L-shaped bracket.
+4. Create a conveyor roller.
+5. Create a sprocket.
+6. Create a bearing housing.
+7. Create a circular flange.
+8. Create a conveyor support frame.
+9. Create a sensor mounting bracket.
+10. Create a stepped shaft.
+
+For each prompt:
+- Generate an actual solid.
+- Validate the geometry.
+- Generate the browser preview.
+- Save the STEP file.
+- Record provisional dimensions.
+- Display the assumptions.
+
+Then test conversational modifications on at least three models.
+
+Test:
+
+- Adding holes.
+- Changing thickness.
+- Changing length.
+- Adding fillets.
+- Removing features.
+- Undoing changes.
+- Exporting the final version.
+
+# PHASE 12: DEMONSTRATION PREPARATION
+
+This is extremely important.
+
+Prepare at least five pre-generated sample models.
+
+Save their actual CAD files and previews locally.
+
+Ensure the application can open these samples even if the AI server is temporarily unavailable.
+
+Test the complete workflow:
+
+1. Launch application.
+2. Enter natural-language component description.
+3. Generate 3D model.
+4. Modify the model.
+5. Inspect feature tree.
+6. Inspect dimensions.
+7. Export STEP.
+8. Reopen the generated model.
+
+Measure actual response time.
+
+Fix any frontend, backend, inference or geometry-generation errors that prevent this workflow.
+
+# STRICT PRIORITIES
+
+P0 – MUST WORK FOR DEMO:
+- Natural-language component recognition.
+- Default dimension inference.
+- Parametric geometry generation.
+- Browser 3D preview.
+- Conversational modification.
+- Model version history.
+- STEP export.
+
+P1 – IMPORTANT:
+- Feature tree.
+- Direct parameter editing.
+- Conveyor component library.
+- Geometry validation.
+- Undo and redo.
+
+P2 – FUTURE:
+- Advanced Inventor automation.
+- Drawing-to-3D reconstruction.
+- Complex assembly generation.
+- Automated engineering drawing generation.
+- Model fine-tuning.
+
+Do not spend tomorrow's demo preparation time on P2 features while P0 functionality remains broken.
+
+# EXECUTION RULES
+
+1. Work inside the existing project.
+2. Do not create a duplicate application.
+3. Preserve existing functionality.
+4. Preserve existing databases and Qdrant collections.
+5. Keep our Gemma 31B / Mistral infrastructure.
+6. Use build123d / OpenCascade.
+7. Do not introduce unnecessary dependencies.
+8. Do not fabricate dimensions or validation results.
+9. Clearly distinguish assumed dimensions from specified dimensions.
+10. Test actual generated geometry.
+11. Keep logs and error traces.
+12. Maintain Git commits and rollback capability.
+13. Do not stop after preparing documentation.
+
+# FINAL SUCCESS CRITERIA
+
+Tomorrow, I want my manager to be able to type:
+
+"Create an industrial metal mounting plate."
+
+The application must generate a recognizable 3D mechanical design without demanding detailed measurements.
+
+Then the manager should be able to type:
+
+"Add four mounting holes."
+
+"Increase thickness to 10 mm."
+
+"Round the edges."
+
+The application must update the same design while preserving its previous versions.
+
+The manager must be able to inspect the 3D model, its parameters and feature history, and download a STEP file.
+
+START IMPLEMENTING IMMEDIATELY.
+
+Prioritize a working, reliable, visually impressive end-to-end demonstration over adding a large number of incomplete features.
