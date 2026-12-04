@@ -1,0 +1,231 @@
+{
+  "test_id": "CAD-008",
+  "attempt": "attempt-03",
+  "duration_ms": 26931.83,
+  "pipeline_success": true,
+  "preview_generated": true,
+  "occ_inspection": {
+    "step_reimport_ok": true,
+    "brep_valid": true,
+    "volume_mm3": 4242301.452,
+    "surface_area_mm2": 2818385.982,
+    "bounding_box": {
+      "size_x": 604.0,
+      "size_y": 1004.0,
+      "size_z": 758.0,
+      "min": [
+        -300.0,
+        -500.0,
+        0.0
+      ],
+      "max": [
+        304.0,
+        504.0,
+        758.0
+      ]
+    },
+    "solid_count": 16,
+    "shell_count": 16,
+    "face_count": 156,
+    "edge_count": 368,
+    "cylindrical_faces": [
+      {
+        "radius_mm": 5.0,
+        "diameter_mm": 10.0,
+        "origin": [
+          270.0,
+          480.0,
+          754.0
+        ],
+        "axis": [
+          -0.0,
+          -0.0,
+          -1.0
+        ]
+      },
+      {
+        "radius_mm": 5.0,
+        "diameter_mm": 10.0,
+        "origin": [
+          290.0,
+          480.0,
+          754.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "radius_mm": 5.0,
+        "diameter_mm": 10.0,
+        "origin": [
+          270.0,
+          480.0,
+          754.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "radius_mm": 5.0,
+        "diameter_mm": 10.0,
+        "origin": [
+          270.0,
+          480.0,
+          754.0
+        ],
+        "axis": [
+          -0.0,
+          -0.0,
+          -1.0
+        ]
+      },
+      {
+        "radius_mm": 5.0,
+        "diameter_mm": 10.0,
+        "origin": [
+          290.0,
+          480.0,
+          754.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "radius_mm": 5.0,
+        "diameter_mm": 10.0,
+        "origin": [
+          270.0,
+          480.0,
+          754.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "radius_mm": 5.0,
+        "diameter_mm": 10.0,
+        "origin": [
+          270.0,
+          480.0,
+          754.0
+        ],
+        "axis": [
+          -0.0,
+          -0.0,
+          -1.0
+        ]
+      },
+      {
+        "radius_mm": 5.0,
+        "diameter_mm": 10.0,
+        "origin": [
+          290.0,
+          480.0,
+          754.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "radius_mm": 5.0,
+        "diameter_mm": 10.0,
+        "origin": [
+          270.0,
+          480.0,
+          754.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "radius_mm": 5.0,
+        "diameter_mm": 10.0,
+        "origin": [
+          270.0,
+          480.0,
+          754.0
+        ],
+        "axis": [
+          -0.0,
+          -0.0,
+          -1.0
+        ]
+      },
+      {
+        "radius_mm": 5.0,
+        "diameter_mm": 10.0,
+        "origin": [
+          290.0,
+          480.0,
+          754.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "radius_mm": 5.0,
+        "diameter_mm": 10.0,
+        "origin": [
+          270.0,
+          480.0,
+          754.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    ],
+    "detected_cyl_radii_mm": [
+      5.0
+    ]
+  },
+  "score": {
+    "total_score": 74.82,
+    "passed": false,
+    "breakdown": {
+      "dimensional_accuracy_25": 24.82,
+      "feature_completeness_25": 0.0,
+      "shape_correctness_20": 20.0,
+      "geometric_validity_15": 15.0,
+      "parametric_editability_10": 10.0,
+      "export_integrity_5": 5.0
+    },
+    "expected_dims_sorted_mm": [
+      1000.0,
+      750.0,
+      600.0
+    ],
+    "actual_dims_sorted_mm": [
+      1004.0,
+      758.0,
+      604.0
+    ],
+    "critical_failures": [
+      "Missing/incorrect feature: expected >=8x \u00d810.0mm, found 2 unique"
+    ]
+  },
+  "error": null
+}

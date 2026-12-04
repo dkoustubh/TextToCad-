@@ -97,6 +97,13 @@ class ChatResponse(BaseModel):
     duration_ms: float = 0.0
     gemma_duration_ms: float = 0.0
     cad_build_duration_ms: float = 0.0
+    inventor_dispatched: Optional[bool] = False
+    inventor_file_path: Optional[str] = None
+    ipt_url: Optional[str] = None
+    iam_url: Optional[str] = None
+    view_url: Optional[str] = None
+    fea_result: Optional[Dict[str, Any]] = None
+    fea_plot_url: Optional[str] = None
 
 class VersionInfo(BaseModel):
     version_id: str
@@ -111,6 +118,11 @@ class VersionInfo(BaseModel):
     python_url: Optional[str] = None
     plan_url: Optional[str] = None
     validation_url: Optional[str] = None
+    ipt_url: Optional[str] = None
+    iam_url: Optional[str] = None
+    view_url: Optional[str] = None
+    fea_result: Optional[Dict[str, Any]] = None
+    fea_plot_url: Optional[str] = None
     plan: Optional[CADPlan] = None
     validation: Optional[CADValidationReport] = None
     duration_ms: float = 0.0
@@ -122,4 +134,62 @@ class ProjectInfo(BaseModel):
     updated_at: float
     current_version: int
     versions: List[VersionInfo] = Field(default_factory=list)
+
+class InventorDispatchRequest(BaseModel):
+    workstation_ip: Optional[str] = Field(default=None, description="Target Windows workstation IP running Inventor")
+    create_assembly: bool = Field(default=False, description="True to create .iam Assembly, False to create .ipt Part")
+    part_name: Optional[str] = Field(default=None, description="Custom name for the part/assembly file")
+    bring_to_front: bool = Field(default=True, description="Bring Inventor window to foreground")
+
+class InventorDispatchResponse(BaseModel):
+    success: bool
+    message: str
+    file_path: Optional[str] = None
+    file_type: Optional[str] = None
+    workstation_ip: str
+    inventor_version: Optional[str] = None
+    open_documents_count: int = 0
+
+class FEARequest(BaseModel):
+    material: str = Field(default="structural_steel", description="Material ID (structural_steel, aluminum_6061_t6, etc.)")
+    load_n: float = Field(default=1000.0, description="Applied engineering load in Newtons")
+    load_direction: List[float] = Field(default=[0.0, 0.0, -1.0], description="Unit vector of load direction")
+    fixed_boundary: str = Field(default="base", description="Boundary support constraint ('base', 'cantilever', 'holes')")
+
+class FEAResponse(BaseModel):
+    success: bool
+    project_id: str
+    version_label: str
+    fea: Dict[str, Any]
+    plot_url: Optional[str] = None
+
+class ParamDefinition(BaseModel):
+    name: str
+    label: str
+    value: float
+    min_val: float
+    max_val: float
+    step: float
+    is_int: bool = False
+    unit: str = "mm"
+
+class ParametricUpdateRequest(BaseModel):
+    parameters: Dict[str, float]
+    save_as_new_version: bool = False
+    session_id: Optional[str] = None
+
+class ParametricResponse(BaseModel):
+    success: bool
+    project_id: str
+    version_label: str
+    parameters: List[ParamDefinition] = Field(default_factory=list)
+    validation: Optional[CADValidationReport] = None
+    step_url: Optional[str] = None
+    stl_url: Optional[str] = None
+    glb_url: Optional[str] = None
+    python_url: Optional[str] = None
+    duration_ms: float = 0.0
+    message: str = ""
+
+
 

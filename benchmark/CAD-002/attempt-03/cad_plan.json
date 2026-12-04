@@ -1,0 +1,21 @@
+{
+  "tool": "build123d.script",
+  "shape_type": "solid",
+  "length_mm": null,
+  "width_mm": null,
+  "height_mm": null,
+  "diameter_mm": null,
+  "holes": [],
+  "features": [],
+  "parameters": {
+    "vertical_length": 100.0,
+    "horizontal_length": 80.0,
+    "width": 40.0,
+    "thickness": 5.0,
+    "hole_diameter": 3.0,
+    "clearance": 20.0,
+    "internal_radius": 5.0
+  },
+  "python_script": "import build123d as bd\n\n# Parameters\nVERT_L = 100.0\nHORIZ_L = 80.0\nWIDTH = 40.0\nTHICK = 5.0\nHOLE_D = 3.0\nCLEARANCE = 20.0\nINT_RADIUS = 5.0\n\nwith bd.BuildPart() as part:\n    # Create the L-profile on the XZ plane\n    with bd.BuildSketch(bd.Plane.XZ):\n        bd.Polygon([\n            (0, 0),\n            (HORIZ_L, 0),\n            (HORIZ_L, THICK),\n            (THICK, THICK),\n            (THICK, VERT_L),\n            (0, VERT_L)\n        ])\n    \n    # Extrude to create the 3D bracket\n    # Extruding along Y axis\n    bd.extrude(amount=WIDTH)\n\n    # Fillet the internal bend radius\n    # The internal edge is the one at X=THICK, Z=THICK, running along Y\n    # We filter edges that are parallel to Y and are located at the internal corner\n    internal_edge = part.edges().filter_by(bd.Axis.Y).filter_by(lambda e: abs(e.center().x - THICK) < 0.1 and abs(e.center().z - THICK) < 0.1)\n    bd.fillet(internal_edge, radius=INT_RADIUS)\n\n    # Vertical Plate Holes\n    # Face is on the YZ plane (at x=0)\n    # Holes at Z = CLEARANCE and Z = VERT_L - CLEARANCE\n    # Y positions are symmetric around WIDTH/2\n    with bd.BuildSketch(bd.Plane.YZ):\n        with bd.BuildLocations([(WIDTH/4, CLEARANCE), (3*WIDTH/4, VERT_L - CLEARANCE)]):\n            bd.Circle(radius=HOLE_D/2)\n    bd.extrude(amount=THICK, mode=bd.Mode.SUBTRACT)\n\n    # Horizontal Plate Holes\n    # Face is on the XY plane (at z=0)\n    # Holes at X = CLEARANCE and X = HORIZ_L - CLEARANCE\n    # Y positions are symmetric around WIDTH/2\n    with bd.BuildSketch(bd.Plane.XY):\n        with bd.BuildLocations([(CLEARANCE, WIDTH/4), (HORIZ_L - CLEARANCE, 3*WIDTH/4)]):\n            bd.Circle(radius=HOLE_D/2)\n    bd.extrude(amount=THICK, mode=bd.Mode.SUBTRACT)\n\nmodel = part.part",
+  "explanation": "The previous script failed because it attempted to use a non-existent method `.is_on()` on a Vector object to find an edge. Additionally, the hole placement logic was slightly flawed regarding the extrusion axis and the coordinate system. I have corrected the script by: \n1. Using a more robust method to identify the internal edge for filleting (filtering by location and direction).\n2. Fixing the hole placement logic: the vertical holes are placed on the YZ plane (vertical face) and the horizontal holes on the XY plane (bottom face).\n3. Ensuring the `extrude` calls are correctly placed outside the `BuildSketch` blocks.\n4. Adjusting the extrusion to be one-sided (amount=WIDTH) to keep coordinates intuitive (0 to WIDTH) rather than centered (-WIDTH/2 to WIDTH/2), which simplifies hole positioning."
+}

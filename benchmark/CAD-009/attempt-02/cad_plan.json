@@ -1,0 +1,22 @@
+{
+  "tool": "build123d.script",
+  "shape_type": "solid",
+  "length_mm": null,
+  "width_mm": null,
+  "height_mm": null,
+  "diameter_mm": null,
+  "holes": [],
+  "features": [],
+  "parameters": {
+    "BASE_L": 140.0,
+    "BASE_W": 60.0,
+    "BASE_T": 10.0,
+    "HOUSING_D": 70.0,
+    "HOUSING_H": 35.0,
+    "BORE_D": 30.0,
+    "MOUNT_D": 12.0,
+    "MOUNT_SPACING": 100.0
+  },
+  "python_script": "import build123d as bd\n\n# Parameters\nBASE_L = 140.0\nBASE_W = 60.0\nBASE_T = 10.0\nHOUSING_D = 70.0\nHOUSING_H = 35.0\nBORE_D = 30.0\nMOUNT_D = 12.0\nMOUNT_SPACING = 100.0\n\nwith bd.BuildPart() as part:\n    # Create the base plate centered at origin\n    part.box(BASE_L, BASE_W, BASE_T)\n    \n    # Create the raised bearing housing\n    # Positioned on top of the base plate (Z = BASE_T / 2)\n    with bd.BuildSketch(bd.Plane.XY.offset(BASE_T / 2)):\n        bd.Circle(radius=HOUSING_D / 2)\n    part.extrude(amount=HOUSING_H)\n    \n    # Create the central bore\n    # Cut through the housing and the base\n    with bd.BuildSketch(bd.Plane.XY):\n        bd.Circle(radius=BORE_D / 2)\n    # Extrude in both directions to ensure it clears the whole part\n    part.extrude(amount=BASE_T + HOUSING_H, both=True, mode=bd.Mode.SUBTRACT)\n    \n    # Create the mounting holes\n    # Spaced 100mm center-to-center along the X axis\n    with bd.BuildSketch(bd.Plane.XY):\n        for x_pos in [-MOUNT_SPACING / 2, MOUNT_SPACING / 2]:\n            bd.Circle(radius=MOUNT_D / 2, center=(x_pos, 0))\n    part.extrude(amount=BASE_T, both=True, mode=bd.Mode.SUBTRACT)\n\nmodel = part.part",
+  "explanation": "The previous script failed because `bd.BuildLocations` is not a valid class in build123d. To create multiple holes at specific coordinates, the correct approach is to use a loop or the `Location` class within the sketch, or simply define multiple circles. Additionally, the `bd.extrude` method is a member of the `BuildPart` context (or the sketch object), not a standalone function in the `bd` module. I have corrected the syntax to use `part.extrude` and replaced the invalid `BuildLocations` with a simple loop for the mounting holes. I also adjusted the Z-offsets to ensure the base plate is centered on the XY plane and the housing sits correctly on top."
+}

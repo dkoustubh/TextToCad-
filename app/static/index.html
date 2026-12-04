@@ -54,6 +54,10 @@
           <span class="status-dot"></span>
           <span id="workstationText">MECH-PC (192.168.11.150)</span>
         </div>
+        <div class="status-pill" id="inventorStatusPill" title="Autodesk Inventor Live Agent (Port 8001)">
+          <span class="status-dot" id="inventorStatusDot"></span>
+          <span id="inventorStatusText">Inventor: Checking...</span>
+        </div>
       </div>
 
       <div class="toolbar-right">
@@ -168,6 +172,24 @@
                 </div>
                 <span class="version-meta">Report</span>
               </div>
+              <div class="file-item" data-file="model.ipt">
+                <div class="file-left">
+                  <span class="file-icon">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                  </span>
+                  <span style="font-family: var(--font-mono); font-size: 11px;">model.ipt</span>
+                </div>
+                <span class="version-meta">Inventor</span>
+              </div>
+              <div class="file-item" data-file="model.iam">
+                <div class="file-left">
+                  <span class="file-icon">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16.5 9.4l-9-5.19M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+                  </span>
+                  <span style="font-family: var(--font-mono); font-size: 11px;">model.iam</span>
+                </div>
+                <span class="version-meta">Assembly</span>
+              </div>
             </div>
           </div>
 
@@ -177,6 +199,8 @@
               <span>Actions</span>
             </div>
             <div class="action-grid">
+              <button id="btnUndoVersion" class="btn-secondary" title="Undo last modification">↶ Undo</button>
+              <button id="btnRedoVersion" class="btn-secondary" title="Redo undone modification">↷ Redo</button>
               <button id="btnNewModel" class="btn-secondary">New Model</button>
               <button id="btnDuplicate" class="btn-secondary">Duplicate</button>
               <button id="btnRestoreVersion" class="btn-secondary">Restore</button>
@@ -232,6 +256,41 @@
             <button class="tool-btn helper-btn" data-helper="plane-xz">XZ</button>
             <button class="tool-btn helper-btn" data-helper="plane-yz">YZ</button>
             <button class="tool-btn helper-btn" data-helper="bbox">BBox</button>
+            <select id="materialPresetSelect" class="tool-btn" title="3D Material Appearance Preset" style="padding: 2px 6px;">
+              <option value="steel">Mat: Steel</option>
+              <option value="aluminum">Mat: Aluminum</option>
+              <option value="stainless">Mat: Stainless</option>
+              <option value="painted">Mat: Painted</option>
+            </select>
+          </div>
+
+          <div class="divider"></div>
+
+          <!-- Autodesk Inventor Live Dispatch -->
+          <div class="toolbar-group">
+            <button id="btnOpenInventorPart" class="tool-btn btn-inventor" title="Open directly in Autodesk Inventor as Part (.ipt) on 192.168.11.150">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 4px;"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M3 9h18"/></svg>
+              <span>Inventor .ipt</span>
+            </button>
+            <button id="btnOpenInventorAsm" class="tool-btn btn-inventor" title="Open directly in Autodesk Inventor as Assembly (.iam) on 192.168.11.150">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 4px;"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+              <span>Inventor .iam</span>
+            </button>
+            <button id="btnCompareMode" class="tool-btn" title="Side-by-Side 2D Drawing vs 3D Model Comparison">Compare 2D/3D</button>
+          </div>
+        </div>
+
+        <!-- Side-by-Side 2D Drawing Comparison Pane (Hidden by default) -->
+        <div id="drawingComparePane" class="drawing-compare-pane" style="display: none;">
+          <div class="compare-header">
+            <span>Original 2D Engineering Drawing</span>
+            <button id="btnCloseCompare" class="btn-secondary" style="padding: 2px 6px; font-size: 10px;">Close</button>
+          </div>
+          <div class="compare-body">
+            <img id="compareDrawingImg" src="" alt="Original 2D Drawing" style="max-width: 100%; max-height: 100%; object-fit: contain; display: none;" />
+            <div id="compareDrawingPlaceholder" style="color: var(--text-muted); font-size: 12px; text-align: center; padding: 24px;">
+              Upload a 2D drawing in the <strong>2D Drawing</strong> tab to compare side-by-side with the generated 3D solid.
+            </div>
           </div>
         </div>
 
@@ -252,12 +311,30 @@
         <div id="viewportEmptyState" class="viewport-empty-state">
           <div class="empty-state-card">
             <div class="empty-title">OMNICAD INDUSTRIAL WORKBENCH</div>
-            <div class="empty-desc">Describe any mechanical component, bracket, shaft, flange, or assembly in the prompt bar below to synthesize a 3D CAD solid.</div>
+            <div class="empty-desc">Engineered for ATS Conveyors India — Synthesize accurate 3D CAD solids for conveyor rollers, gears, sprockets, drive shafts, fasteners, and heavy brackets from natural text.</div>
           </div>
         </div>
 
         <!-- Floating Bottom Prompt Bar -->
         <div class="prompt-bar-container">
+          <!-- Quick Engineering Shape Chips -->
+          <div class="prompt-chips">
+            <span style="font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); margin-right: 4px; font-weight: 600;">Quick CAD:</span>
+            <button class="chip-btn" data-prompt="Create an industrial metal mounting plate.">Mounting Plate</button>
+            <button class="chip-btn" data-prompt="Create an L-shaped mounting bracket.">L-Bracket</button>
+            <button class="chip-btn" data-prompt="Create a conveyor roller.">Conveyor Roller</button>
+            <button class="chip-btn" data-prompt="Create a sprocket.">Sprocket</button>
+            <button class="chip-btn" data-prompt="Create a bearing housing.">Bearing Housing</button>
+            <button class="chip-btn" data-prompt="Create a conveyor support frame.">Support Frame</button>
+            <button class="chip-btn" data-prompt="Design a sensor mounting bracket.">Sensor Bracket</button>
+            <span style="font-size: 10px; color: var(--border-color);">|</span>
+            <button class="chip-btn" data-prompt="Add four mounting holes.">+ 4 Holes</button>
+            <button class="chip-btn" data-prompt="Increase thickness to 10 mm.">Thick 10mm</button>
+            <button class="chip-btn" data-prompt="Round the edges.">Round Edges</button>
+            <button class="chip-btn" data-prompt="Add two slots.">+ 2 Slots</button>
+            <button class="chip-btn" data-prompt="Undo the last modification.">Undo</button>
+          </div>
+
           <!-- Prompt Input Row -->
           <div class="prompt-input-row">
             <textarea
@@ -286,6 +363,9 @@
           <button class="tab-btn" data-tab="geometry">Geometry</button>
           <button class="tab-btn" data-tab="features">Features</button>
           <button class="tab-btn" data-tab="validation">Validation</button>
+          <button class="tab-btn" data-tab="fea">FEA Stress</button>
+          <button class="tab-btn" data-tab="drawing">2D Drawing</button>
+          <button class="tab-btn" data-tab="inventor">Inventor</button>
         </div>
 
         <div class="sidebar-content">
@@ -310,6 +390,44 @@
               <div class="section-title">Engineering Description</div>
               <div id="propExplanation" style="font-size: 11px; color: var(--text-secondary); background: var(--bg-card); padding: 8px; border-radius: 4px; border: 1px solid var(--border-color); line-height: 1.5;">
                 Awaiting CAD generation prompt...
+              </div>
+            </div>
+
+            <div class="panel-section">
+              <div class="section-title">AI Assumptions & Dimension Provenance</div>
+              <div id="propAssumptions" style="font-size: 10px; font-family: var(--font-mono); color: var(--text-muted); background: var(--bg-card); padding: 8px; border-radius: 4px; border: 1px solid var(--border-color); line-height: 1.5;">
+                No provisional assumptions recorded yet.
+              </div>
+            </div>
+
+            <!-- PARAMETRIC SLIDERS (ZERO-LLM) -->
+            <div class="panel-section" id="parametricSection" style="display: none;">
+              <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
+                <div class="section-title" style="margin-bottom: 0; display: flex; align-items: center; gap: 6px;">
+                  <span>Parametric Dimensions</span>
+                  <span class="parametric-badge">Zero-LLM</span>
+                </div>
+                <button id="btnSaveParamVersion" class="btn-secondary" style="padding: 2px 7px; font-size: 10px;" title="Save current slider values as a new version">Save as Version</button>
+              </div>
+              <div id="parametricControlsList" class="parametric-controls-list"></div>
+              <div id="parametricStatusText" style="font-size: 10px; color: var(--text-muted); margin-top: 6px;"></div>
+            </div>
+
+            <!-- INVENTOR ACTIONS -->
+            <div class="panel-section">
+              <div class="section-title">Autodesk Inventor Live Bridge</div>
+              <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 6px;">
+                <button id="sideBtnOpenIpt" class="btn-secondary" style="display: flex; align-items: center; justify-content: center; gap: 6px; padding: 7px; font-weight: 600; color: #ff5252; background: rgba(229, 26, 36, 0.08); border: 1px solid rgba(229, 26, 36, 0.25);">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
+                  <span>Open as Native Part (.ipt)</span>
+                </button>
+                <button id="sideBtnOpenIam" class="btn-secondary" style="display: flex; align-items: center; justify-content: center; gap: 6px; padding: 7px; font-weight: 600; color: #60a5fa; background: rgba(59, 130, 246, 0.08); border: 1px solid rgba(59, 130, 246, 0.25);">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+                  <span>Open as Native Assembly (.iam)</span>
+                </button>
+                <div id="sideInventorStatusText" style="font-size: 10px; color: var(--text-muted); text-align: center;">
+                  Target: MECH-PC (192.168.11.150:8001)
+                </div>
               </div>
             </div>
           </div>
@@ -418,6 +536,140 @@
               <div id="valAuditMessage" style="font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); background: var(--bg-card); padding: 8px; border-radius: 4px; border: 1px solid var(--border-color); line-height: 1.4;">
                 Awaiting validation audit...
               </div>
+            </div>
+          </div>
+
+          <!-- TAB 5: FEA STRESS ANALYSIS -->
+          <div class="tab-content" id="tab-fea">
+            <div class="panel-section">
+              <div class="section-title">FEA Parameters</div>
+              <div style="display: flex; flex-direction: column; gap: 8px;">
+                <div>
+                  <label style="font-size: 11px; color: var(--text-muted); display: block; margin-bottom: 4px;">Material</label>
+                  <select id="feaMaterialSelect" style="width: 100%; padding: 6px; background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 4px; font-size: 11px;">
+                    <option value="structural_steel">Structural Steel (A36 / S275)</option>
+                    <option value="aluminum_6061_t6">Aluminum 6061-T6</option>
+                    <option value="aluminum_7075_t6">Aerospace Aluminum 7075-T6</option>
+                    <option value="titanium_ti6al4v">Titanium Ti-6Al-4V</option>
+                    <option value="stainless_steel_304">Stainless Steel 304</option>
+                    <option value="brass_c36000">Free-Cutting Brass</option>
+                    <option value="pla_plastic">PLA 3D Printing Plastic</option>
+                    <option value="abs_plastic">ABS 3D Printing Plastic</option>
+                  </select>
+                </div>
+                <div style="display: flex; gap: 8px;">
+                  <div style="flex: 1;">
+                    <label style="font-size: 11px; color: var(--text-muted); display: block; margin-bottom: 4px;">Load Force (N)</label>
+                    <input type="number" id="feaLoadInput" value="1000" min="1" step="50" style="width: 100%; padding: 6px; background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 4px; font-size: 11px;" />
+                  </div>
+                  <div style="flex: 1;">
+                    <label style="font-size: 11px; color: var(--text-muted); display: block; margin-bottom: 4px;">Boundary</label>
+                    <select id="feaBoundarySelect" style="width: 100%; padding: 6px; background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 4px; font-size: 11px;">
+                      <option value="base">Fixed Base</option>
+                      <option value="cantilever">Cantilever</option>
+                      <option value="holes">Mounting Holes</option>
+                    </select>
+                  </div>
+                </div>
+                <button id="btnRunFEA" class="btn-primary" style="margin-top: 4px; padding: 7px; font-size: 11px; display: flex; align-items: center; justify-content: center; gap: 6px;">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                  <span>Run FEA Simulation</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="panel-section">
+              <div class="section-title">Structural Stress & Safety</div>
+              <table class="prop-table">
+                <tbody>
+                  <tr><td class="prop-label">Max Von Mises</td><td class="prop-val" id="feaMaxStress">-- MPa</td></tr>
+                  <tr><td class="prop-label">Yield Strength</td><td class="prop-val" id="feaYieldStrength">-- MPa</td></tr>
+                  <tr><td class="prop-label">Max Deflection</td><td class="prop-val" id="feaMaxDeflection">-- mm</td></tr>
+                  <tr><td class="prop-label">Stress Conc. (Kt)</td><td class="prop-val" id="feaKt">--</td></tr>
+                  <tr><td class="prop-label">Calculated Mass</td><td class="prop-val" id="feaMass">-- kg</td></tr>
+                  <tr>
+                    <td class="prop-label">Factor of Safety</td>
+                    <td class="prop-val" id="feaFoS" style="font-weight: bold; color: var(--accent-green);">--</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="panel-section">
+              <div class="section-title">Engineering Verdict</div>
+              <div id="feaRecommendation" style="font-size: 11px; color: var(--text-muted); background: var(--bg-card); padding: 8px; border-radius: 4px; border: 1px solid var(--border-color); line-height: 1.4;">
+                Awaiting structural FEA analysis...
+              </div>
+            </div>
+
+            <div class="panel-section">
+              <div class="section-title">Stress Contour Plot</div>
+              <div id="feaPlotContainer" style="background: #0f172a; border-radius: 4px; overflow: hidden; border: 1px solid var(--border-color); text-align: center;">
+                <img id="feaPlotImg" src="" alt="FEA Stress Heatmap" style="max-width: 100%; height: auto; display: none;" />
+                <div id="feaPlotPlaceholder" style="padding: 24px; color: #64748b; font-size: 11px;">Run FEA to generate 2D stress heatmap</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 6: 2D DRAWING INTELLIGENCE -->
+          <div class="tab-content" id="tab-drawing">
+            <div class="panel-section">
+              <div class="section-title">2D Engineering Drawing Upload</div>
+              <div style="display: flex; flex-direction: column; gap: 8px;">
+                <input type="file" id="drawingFileInput" accept=".dxf,.png,.jpg,.jpeg,.pdf" style="font-size: 11px; color: var(--text-main);" />
+                <input type="text" id="drawingNotesInput" class="prompt-textarea" style="height: 30px; min-height: 30px; font-size: 11px;" placeholder="Optional dimensions/notes (e.g. Thickness 12mm, M8)" />
+                <button id="btnAnalyzeDrawing" class="btn-primary" style="padding: 7px; font-size: 11px;">Analyze & Reconstruct 3D</button>
+              </div>
+            </div>
+            <div class="panel-section">
+              <div class="section-title">Detected Dimensions & Features</div>
+              <div id="dwgSummaryBox" style="font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); background: var(--bg-card); padding: 8px; border-radius: 4px; border: 1px solid var(--border-color); line-height: 1.5;">
+                No 2D drawing analyzed yet.
+              </div>
+            </div>
+            <div class="panel-section">
+              <div class="section-title">AI CAD Plan & Feature Tree</div>
+              <pre id="dwgFeatureTree" style="font-family: var(--font-mono); font-size: 10px; max-height: 140px; overflow: auto; background: var(--bg-card); padding: 8px; border-radius: 4px; border: 1px solid var(--border-color); margin: 0;">--</pre>
+            </div>
+            <div class="panel-section">
+              <div class="section-title">Drawing-to-3D Validation Report</div>
+              <div id="dwgValidationReport" style="font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); background: var(--bg-card); padding: 8px; border-radius: 4px; border: 1px solid var(--border-color); line-height: 1.5;">
+                Awaiting Drawing-to-3D comparison...
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 7: AUTODESK INVENTOR INTEGRATION -->
+          <div class="tab-content" id="tab-inventor">
+            <div class="panel-section">
+              <div class="section-title">Inventor Session & Health</div>
+              <table class="prop-table">
+                <tbody>
+                  <tr><td class="prop-label">Connection</td><td class="prop-val" id="invPanelConn">Checking...</td></tr>
+                  <tr><td class="prop-label">Server Health</td><td class="prop-val" id="invPanelHealth">--</td></tr>
+                  <tr><td class="prop-label">Active Session</td><td class="prop-val" id="invPanelVersion">--</td></tr>
+                  <tr><td class="prop-label">Current Document</td><td class="prop-val" id="invPanelDoc">--</td></tr>
+                  <tr><td class="prop-label">Geometry Status</td><td class="prop-val" id="invPanelGeomStatus">--</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="panel-section">
+              <div class="section-title">Inventor Actions</div>
+              <div class="action-grid" style="grid-template-columns: 1fr 1fr; gap: 6px;">
+                <button id="btnInvImportStep" class="btn-secondary" style="font-size: 11px;">Import STEP</button>
+                <button id="btnInvOpenDoc" class="btn-secondary" style="font-size: 11px;">Open in Inventor</button>
+                <button id="btnInvGenDrawing" class="btn-secondary" style="font-size: 11px;">Generate Drawing</button>
+                <button id="btnInvExportStep" class="btn-secondary" style="font-size: 11px;">Export STEP</button>
+                <button id="btnInvExportDxf" class="btn-secondary" style="font-size: 11px;">Export DXF</button>
+                <button id="btnInvExportPdf" class="btn-secondary" style="font-size: 11px;">Export PDF</button>
+              </div>
+            </div>
+            <div class="panel-section">
+              <div class="section-title">
+                <span>Execution Logs</span>
+                <button id="btnRefreshInvLogs" class="btn-secondary" style="padding: 1px 6px; font-size: 10px;">Refresh</button>
+              </div>
+              <pre id="invExecutionLogs" style="font-family: var(--font-mono); font-size: 10px; max-height: 150px; overflow: auto; background: var(--bg-card); padding: 8px; border-radius: 4px; border: 1px solid var(--border-color); margin: 0;">No logs yet.</pre>
             </div>
           </div>
 
@@ -552,6 +804,9 @@
       </div>
     </div>
   </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="toast-container"></div>
 
   <!-- Core CAD Workbench Application Script -->
   <script type="module" src="/static/app.js?v=11"></script>

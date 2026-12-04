@@ -1,0 +1,22 @@
+{
+  "tool": "build123d.script",
+  "shape_type": "sprocket",
+  "length_mm": null,
+  "width_mm": null,
+  "height_mm": null,
+  "diameter_mm": null,
+  "holes": [],
+  "features": [],
+  "parameters": {
+    "num_teeth": 20,
+    "outer_diameter": 100.0,
+    "bore_diameter": 30.0,
+    "thickness": 8.0,
+    "keyway_width": 6.0,
+    "keyway_depth": 3.0,
+    "mounting_hole_diameter": 5.0,
+    "mounting_pcd": 60.0
+  },
+  "python_script": "import math\nimport build123d as bd\n\n# Parameters\nNUM_TEETH = 20\nOUTER_DIA = 100.0\nBORE_DIA = 30.0\nTHICKNESS = 8.0\nKEYWAY_WIDTH = 6.0\nKEYWAY_DEPTH = 3.0\nMOUNTING_HOLE_DIA = 5.0\nMOUNTING_PCD = 60.0\n\nwith bd.BuildPart() as part:\n    # 1. Create the main sprocket body\n    # We start with a cylinder of the outer diameter\n    bd.Cylinder(radius=OUTER_DIA / 2, height=THICKNESS)\n    \n    # 2. Create the tooth gaps (gullets)\n    # To create 20 teeth, we subtract 20 slots from the perimeter\n    # The slot width is calculated to leave room for the teeth\n    slot_width = (math.pi * (OUTER_DIA - 5) / NUM_TEETH) * 0.7\n    slot_depth = 5.0 # Depth of the chain gap\n    \n    with bd.BuildSketch(bd.Plane.XY):\n        with bd.PolarLocations(radius=(OUTER_DIA / 2) - (slot_depth / 2), count=NUM_TEETH):\n            # Create a rounded rectangle to simulate the chain link gap\n            bd.SlotOverall(width=slot_width, height=slot_depth)\n    \n    # Extrude the gaps to cut through the part\n    bd.extrude(amount=THICKNESS, both=True, mode=bd.Mode.SUBTRACT)\n\n    # 3. Central Bore\n    with bd.BuildSketch(bd.Plane.XY):\n        bd.Circle(radius=BORE_DIA / 2)\n    bd.extrude(amount=THICKNESS, both=True, mode=bd.Mode.SUBTRACT)\n\n    # 4. Keyway\n    # Position the keyway at the top of the bore\n    with bd.BuildSketch(bd.Plane.XY):\n        # The keyway is a rectangle centered on the edge of the bore\n        # x=0, y = bore_radius\n        bd.Rectangle(width=KEYWAY_WIDTH, height=KEYWAY_DEPTH, center=(0, BORE_DIA / 2))\n    bd.extrude(amount=THICKNESS, both=True, mode=bd.Mode.SUBTRACT)\n\n    # 5. Mounting Holes\n    with bd.BuildSketch(bd.Plane.XY):\n        with bd.PolarLocations(radius=MOUNTING_PCD / 2, count=4):\n            bd.Circle(radius=MOUNTING_HOLE_DIA / 2)\n    bd.extrude(amount=THICKNESS, both=True, mode=bd.Mode.SUBTRACT)\n\nmodel = part.part",
+  "explanation": "The sprocket is designed using a polar array of tooth profiles. To simulate a mechanically consistent chain sprocket, each tooth is created as a rounded rectangle (slot-like) that is subtracted from a base disk to create the 'gullets' and then refined. The tooth profile is approximated by creating a base cylinder and subtracting a polar array of rounded-corner rectangles to form the chain gaps, ensuring the outer diameter remains 100mm. A central bore is cut through the center, and a keyway is subtracted from the bore. Finally, four mounting holes are placed on a 60mm PCD using a PolarLocations pattern."
+}

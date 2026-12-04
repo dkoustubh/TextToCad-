@@ -19,6 +19,11 @@ for cls in [bd.BuildPart, bd.BuildSketch]:
     if not hasattr(cls, "chamfer"):
         setattr(cls, "chamfer", staticmethod(lambda *args, **kwargs: bd.chamfer(*args, **kwargs)))
 
+for sketch_attr in ("Polyline", "Line", "Arc", "Spline", "make_face"):
+    if hasattr(bd, sketch_attr) and not hasattr(bd.BuildSketch, sketch_attr):
+        _fn = getattr(bd, sketch_attr)
+        setattr(bd.BuildSketch, sketch_attr, staticmethod(lambda *args, _f=_fn, **kwargs: _f(*args, **kwargs)))
+
 if hasattr(bd, "ShapeList"):
     if not hasattr(bd.ShapeList, "filter_by_length"):
         setattr(bd.ShapeList, "filter_by_length", lambda self, length: [e for e in self if abs(getattr(e, "length", 0) - length) < 1e-2])
@@ -61,10 +66,14 @@ class _PatchedLocation(_orig_location):
         return self._cm.__enter__()
     def __exit__(self, *args):
         return self._cm.__exit__(*args)
+def _is_valid_loc(loc: Any) -> bool:
+    return loc is not None and not isinstance(loc, bool)
+
+
 def _patched_rect(width=100.0, length=None, *args, **kwargs):
     h = length if length is not None else kwargs.pop("height", width)
     loc = kwargs.pop("center", kwargs.pop("location", kwargs.pop("pos", None)))
-    if loc is not None:
+    if _is_valid_loc(loc):
         with _orig_locations([loc]):
             return _orig_rect(width, h, *args, **kwargs)
     return _orig_rect(width, h, *args, **kwargs)
@@ -72,7 +81,7 @@ def _patched_rect(width=100.0, length=None, *args, **kwargs):
 def _patched_circle(radius=None, *args, **kwargs):
     r = radius if radius is not None else kwargs.pop("r", kwargs.pop("radius", 5.0))
     loc = kwargs.pop("center", kwargs.pop("location", kwargs.pop("pos", None)))
-    if loc is not None:
+    if _is_valid_loc(loc):
         with _orig_locations([loc]):
             return _orig_circle(radius=r, *args, **kwargs)
     return _orig_circle(radius=r, *args, **kwargs)
@@ -94,19 +103,28 @@ def _patched_slot(width=40.0, height=8.0, *args, **kwargs):
         w = h + 1e-3
 
     loc = kwargs.pop("center", kwargs.pop("location", kwargs.pop("pos", None)))
-    if loc is not None:
+    if _is_valid_loc(loc):
         with _orig_locations([loc]):
             return _orig_slot(width=w, height=h, rotation=rotation, *args, **kwargs)
     return _orig_slot(width=w, height=h, rotation=rotation, *args, **kwargs)
 
 def _patched_cylinder(radius=10.0, height=20.0, *args, **kwargs):
     kwargs.pop("centered", None)
-    kwargs.pop("axis", None)
+    axis_arg = kwargs.pop("axis", None)
     kwargs.pop("plane", None)
+    if axis_arg is not None and "rotation" not in kwargs:
+        try:
+            d = axis_arg.direction if hasattr(axis_arg, "direction") else bd.Vector(axis_arg)
+            if abs(d.X) > 0.9 and abs(d.Z) < 0.1:
+                kwargs["rotation"] = (0, 90, 0)
+            elif abs(d.Y) > 0.9 and abs(d.Z) < 0.1:
+                kwargs["rotation"] = (90, 0, 0)
+        except Exception:
+            pass
     if "align" in kwargs and not isinstance(kwargs["align"], (bd.Align, tuple)):
         kwargs.pop("align", None)
     loc = kwargs.pop("center", kwargs.pop("location", kwargs.pop("loc", kwargs.pop("pos", None))))
-    if loc is not None:
+    if _is_valid_loc(loc):
         with _orig_locations([loc]):
             return _orig_cylinder(radius=radius, height=height, *args, **kwargs)
     return _orig_cylinder(radius=radius, height=height, *args, **kwargs)
@@ -118,10 +136,104 @@ def _patched_box(length=100.0, width=60.0, height=20.0, *args, **kwargs):
     if "align" in kwargs and not isinstance(kwargs["align"], (bd.Align, tuple)):
         kwargs.pop("align", None)
     loc = kwargs.pop("center", kwargs.pop("location", kwargs.pop("loc", kwargs.pop("pos", None))))
-    if loc is not None:
+    if _is_valid_loc(loc):
         with _orig_locations([loc]):
             return _orig_box(length, width, height, *args, **kwargs)
     return _orig_box(length, width, height, *args, **kwargs)
+
+
+if not hasattr(bd.BuildPart, "cylinder"):
+    setattr(bd.BuildPart, "cylinder", staticmethod(_patched_cylinder))
+if not hasattr(bd.BuildPart, "box"):
+    setattr(bd.BuildPart, "box", staticmethod(_patched_box))
+if not hasattr(bd.BuildPart, "cone"):
+    setattr(bd.BuildPart, "cone", staticmethod(lambda *a, **kw: bd.Cone(*a, **kw)))
+if not hasattr(bd.BuildPart, "sphere"):
+    setattr(bd.BuildPart, "sphere", staticmethod(lambda *a, **kw: bd.Sphere(*a, **kw)))
+if not hasattr(bd.BuildPart, "add"):
+    setattr(bd.BuildPart, "add", staticmethod(lambda *a, **kw: bd.add(*a, **kw)))
+if not hasattr(bd.BuildSketch, "add"):
+    setattr(bd.BuildSketch, "add", staticmethod(lambda *a, **kw: bd.add(*a, **kw)))
+
+_orig_polyline = bd.Polyline
+def _compat_polyline(*args, **kwargs):
+    ctx = bd.BuildSketch._get_context()
+    line_ctx = bd.BuildLine._get_context()
+    if ctx is not None and line_ctx is None:
+        with bd.BuildLine():
+            res = _orig_polyline(*args, **kwargs)
+        bd.make_face()
+        return res
+    return _orig_polyline(*args, **kwargs)
+bd.Polyline = _compat_polyline
+
+if not hasattr(bd, "Arc") and hasattr(bd, "ThreePointArc"):
+    def _compat_arc(*args, **kwargs):
+        if "center" in kwargs and len(args) >= 2 and hasattr(bd, "CenterArc"):
+            c = kwargs.pop("center")
+            p1, p2 = args[0], args[1]
+            r = math.hypot(p1[0] - c[0], p1[1] - c[1])
+            a1 = math.degrees(math.atan2(p1[1] - c[1], p1[0] - c[0]))
+            a2 = math.degrees(math.atan2(p2[1] - c[1], p2[0] - c[0]))
+            da = (a2 - a1 + 180.0) % 360.0 - 180.0
+            return bd.CenterArc(c, r, a1, da)
+        if len(args) == 3 and isinstance(args[2], (int, float)) and hasattr(bd, "RadiusArc"):
+            return bd.RadiusArc(args[0], args[1], args[2], **kwargs)
+        return bd.ThreePointArc(*args, **kwargs)
+    setattr(bd, "Arc", _compat_arc)
+
+if hasattr(bd, "Shape"):
+    if not hasattr(bd.Shape, "copy"):
+        def _shape_copy(self):
+            import copy
+            return copy.copy(self)
+        setattr(bd.Shape, "copy", _shape_copy)
+    if hasattr(bd.Shape, "located"):
+        _orig_located = bd.Shape.located
+        setattr(bd.Shape, "located", lambda self, loc: _orig_located(self, _safe_location(loc) if isinstance(loc, (tuple, list)) else loc))
+    if hasattr(bd.Shape, "locate"):
+        _orig_locate = bd.Shape.locate
+        setattr(bd.Shape, "locate", lambda self, loc: _orig_locate(self, _safe_location(loc) if isinstance(loc, (tuple, list)) else loc))
+    if not hasattr(bd.Shape, "remove"):
+        setattr(bd.Shape, "remove", lambda self, other: self - other)
+
+if not hasattr(bd, "close"):
+    def _compat_close():
+        ctx = bd.BuildLine._get_context()
+        if ctx and ctx.edges():
+            edges = ctx.edges()
+            p_start = edges[0] @ 0
+            p_end = edges[-1] @ 1
+            if (p_start - p_end).length > 1e-4:
+                return bd.Line(p_end, p_start)
+        return None
+    setattr(bd, "close", _compat_close)
+
+if not hasattr(bd, "distance"):
+    def _compat_distance(p1, p2):
+        return (bd.Vector(p1) - bd.Vector(p2)).length
+    setattr(bd, "distance", _compat_distance)
+if not hasattr(bd, "BuildLocations"):
+    setattr(bd, "BuildLocations", bd.Locations)
+if not hasattr(bd, "Point"):
+    setattr(bd, "Point", bd.Vector)
+
+_orig_compound = bd.Compound
+class _CompatCompound(_orig_compound):
+    def __new__(cls, children=None, *args, **kwargs):
+        if children is not None:
+            import copy
+            seen = set()
+            deduped = []
+            for ch in children:
+                if id(ch) in seen:
+                    deduped.append(copy.copy(ch))
+                else:
+                    seen.add(id(ch))
+                    deduped.append(ch)
+            children = deduped
+        return _orig_compound(children=children, *args, **kwargs)
+bd.Compound = _CompatCompound
 
 def _patched_locations(*args, **kwargs):
     loc_list = []
@@ -204,8 +316,21 @@ class CADEngine:
             solid_obj = self._build_prb_conveyor(plan)
             py_code = self._generate_conveyor_code(plan)
         else:
-            solid_obj = self._build_box_with_holes(plan)
-            py_code = self._generate_box_code(plan)
+            # Check if llm_client can synthesize code for custom / ATS Conveyor mechanical shape types
+            try:
+                from app.llm_client import llm_client
+                prompt_key = plan.explanation or plan.shape_type
+                synth_code, _ = llm_client._synthesize_fallback_script(prompt_key)
+                if synth_code and "BuildPart" in synth_code:
+                    solid_obj = self._execute_python_script(synth_code)
+                    py_code = synth_code
+                else:
+                    solid_obj = self._build_box_with_holes(plan)
+                    py_code = self._generate_box_code(plan)
+            except Exception as e:
+                logger.warning(f"Fallback shape synthesis error for {plan.shape_type}: {e}")
+                solid_obj = self._build_box_with_holes(plan)
+                py_code = self._generate_box_code(plan)
 
         # 1. Export STEP
         bd.export_step(solid_obj, step_path)
@@ -560,14 +685,18 @@ model = part.part
             "Plane": bd.Plane,
             "Axis": bd.Axis,
             "Mode": bd.Mode,
+            "add": bd.add,
+            "Compound": bd.Compound,
+            "Location": bd.Location,
+            "Pos": bd.Pos,
+            "Rot": bd.Rot,
         }
-        local_scope: Dict[str, Any] = {}
-        exec(code, global_scope, local_scope)
+        exec(code, global_scope, global_scope)
 
         # Check explicit output variables first
         for key in ["model", "result", "part", "solid"]:
-            if key in local_scope:
-                val = local_scope[key]
+            if key in global_scope:
+                val = global_scope[key]
                 if isinstance(val, (bd.Part, bd.Compound, bd.Solid, bd.Shape)):
                     return val
                 if hasattr(val, "part") and isinstance(val.part, (bd.Part, bd.Compound, bd.Solid, bd.Shape)):
@@ -577,7 +706,7 @@ model = part.part
                 if hasattr(val, "wrapped") and not callable(val):
                     return val
 
-        for var_name, var_val in local_scope.items():
+        for var_name, var_val in global_scope.items():
             if isinstance(var_val, (bd.Part, bd.Compound, bd.Solid, bd.Shape)):
                 return var_val
             if hasattr(var_val, "part") and isinstance(var_val.part, (bd.Part, bd.Compound, bd.Solid, bd.Shape)):
@@ -639,6 +768,24 @@ model = part.part
 
                 cut_depth = float(hole.depth_mm) if (hole.depth_mm and not hole.through) else height * 2.0
                 bd.extrude(amount=cut_depth, both=True, mode=bd.Mode.SUBTRACT)
+
+            # Apply slot / rectangular cutouts from plan.features
+            for feat in (plan.features or []):
+                f_type = str(feat.get("type", "")).lower()
+                fx = float(feat.get("x_mm", 0.0))
+                fy = float(feat.get("y_mm", 0.0))
+                fw = float(feat.get("width_mm", 20.0))
+                fh = float(feat.get("height_mm", 8.0))
+                if f_type == "slot" and fw > 0 and fh > 0:
+                    with bd.BuildSketch(bd.Plane.XY):
+                        with bd.Locations([(fx, fy)]):
+                            bd.SlotOverall(width=max(fw, fh + 0.1), height=min(fw, fh))
+                    bd.extrude(amount=height * 2.0, both=True, mode=bd.Mode.SUBTRACT)
+                elif f_type in ("cutout", "rectangle") and fw > 0 and fh > 0:
+                    with bd.BuildSketch(bd.Plane.XY):
+                        with bd.Locations([(fx, fy)]):
+                            bd.Rectangle(fw, fh)
+                    bd.extrude(amount=height * 2.0, both=True, mode=bd.Mode.SUBTRACT)
 
         return part.part
 

@@ -1,0 +1,1 @@
+Generate a stepped industrial drive shaft with an overall length of 200 mm. The main shaft section must have a diameter of 30 mm and a length of 120 mm. Add two end sections of 40 mm length each with a diameter of 25 mm. Create a 8 mm wide, 4 mm deep keyway on the main shaft section with a length of 80 mm. Add 2 mm chamfers on both external shaft ends.

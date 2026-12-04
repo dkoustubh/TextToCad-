@@ -1,0 +1,21 @@
+{
+  "tool": "build123d.script",
+  "shape_type": "assembly",
+  "length_mm": null,
+  "width_mm": null,
+  "height_mm": null,
+  "diameter_mm": null,
+  "holes": [],
+  "features": [],
+  "parameters": {
+    "length": 1000,
+    "width": 600,
+    "height": 750,
+    "section_size": 40,
+    "wall_thickness": 3,
+    "plate_thickness": 8,
+    "hole_diameter": 10
+  },
+  "python_script": "import build123d as bd\n\n# Parameters\nL = 1000.0\nW = 600.0\nH = 750.0\nS = 40.0\nT = 3.0\nPLATE_T = 8.0\nHOLE_D = 10.0\n\ndef make_hollow_section(length, orientation='Z'):\n    \"\"\"Creates a square hollow section aligned with the specified axis.\"\"\"\n    with bd.BuildPart() as part:\n        if orientation == 'Z':\n            bd.Box(S, S, length)\n            with bd.BuildSketch(bd.Plane.XY):\n                bd.Rectangle(S - 2*T, S - 2*T)\n            bd.extrude(amount=length, both=True, mode=bd.Mode.SUBTRACT)\n        elif orientation == 'Y':\n            bd.Box(S, length, S)\n            with bd.BuildSketch(bd.Plane.XZ):\n                bd.Rectangle(S - 2*T, S - 2*T)\n            bd.extrude(amount=length, both=True, mode=bd.Mode.SUBTRACT)\n        elif orientation == 'X':\n            bd.Box(length, S, S)\n            with bd.BuildSketch(bd.Plane.YZ):\n                bd.Rectangle(S - 2*T, S - 2*T)\n            bd.extrude(amount=length, both=True, mode=bd.Mode.SUBTRACT)\n    return part.part\n\n# 1. Create Base Geometries\nleg_geom = make_hollow_section(H, 'Z')\nlong_geom = make_hollow_section(L, 'Y')\ntrans_geom = make_hollow_section(W, 'X')\n\n# 2. Position Vertical Legs\nlegs = []\nfor x in [-W/2 + S/2, W/2 - S/2]:\n    for y in [-L/2 + S/2, L/2 - S/2]:\n        legs.append(leg_geom.locate((x, y, H/2)))\n\n# 3. Position Upper Beams\n# Longitudinal (Y-axis)\nlong_beams = [\n    long_geom.locate((-W/2 + S/2, 0, H - S/2)),\n    long_geom.locate((W/2 - S/2, 0, H - S/2))\n]\n# Transverse (X-axis)\ntrans_beams = [\n    trans_geom.locate((0, -L/2 + S/2, H - S/2)),\n    trans_geom.locate((0, L/2 - S/2, H - S/2))\n]\n\n# 4. Position Lower Cross-Braces (at H/3 height)\nbrace_h = H/3\nlong_braces = [\n    long_geom.locate((-W/2 + S/2, 0, brace_h)),\n    long_geom.locate((W/2 - S/2, 0, brace_h))\n]\ntrans_braces = [\n    trans_geom.locate((0, -L/2 + S/2, brace_h)),\n    trans_geom.locate((0, L/2 - S/2, brace_h))\n]\n\n# 5. Create Mounting Plates\nplates = []\nwith bd.BuildPart() as p_plate:\n    bd.Box(S * 1.2, S * 1.2, PLATE_T)\n    with bd.BuildSketch(bd.Plane.XY):\n        bd.Circle(radius=HOLE_D/2, center=(-S/4, 0))\n        bd.Circle(radius=HOLE_D/2, center=(S/4, 0))\n    bd.extrude(amount=PLATE_T, both=True, mode=bd.Mode.SUBTRACT)\nplate_part = p_plate.part\n\nfor x in [-W/2 + S/2, W/2 - S/2]:\n    for y in [-L/2 + S/2, L/2 - S/2]:\n        # Place plate on top of each leg\n        plates.append(plate_part.locate((x, y, H + PLATE_T/2)))\n\n# Final Assembly\nmodel = bd.Compound(children=legs + long_beams + trans_beams + long_braces + trans_braces + plates)",
+  "explanation": "The previous script failed primarily because `bd.Location` does not have a `.rotated()` method; rotations in build123d are typically handled via `Rotation` objects or by defining the geometry relative to a plane. Additionally, the logic for creating hollow sections was inconsistent, and the mounting plate hole creation used `BuildLine` incorrectly for circular cutouts. I have refactored the script to use a consistent `make_hollow_section` function that accepts dimensions and orientation, and used `bd.Compound` to assemble the final frame. The mounting plates now correctly use `bd.Circle` within a `BuildSketch` to create the holes."
+}

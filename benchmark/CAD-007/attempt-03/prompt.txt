@@ -1,0 +1,1 @@
+Create a circular mechanical flange plate with an outside diameter of 150 mm and thickness of 12 mm. Add a central through bore of 40 mm diameter. Create eight equally spaced through holes of 12 mm diameter on a pitch-circle diameter of 110 mm. Add four equally spaced shallow counterbores of 18 mm diameter and 3 mm depth, concentric with four alternating mounting holes.

@@ -1,0 +1,22 @@
+{
+  "llm_settings": {
+    "model": "google/gemma-4-31B-it",
+    "endpoint": "http://127.0.0.1:8000/v1",
+    "fallback_endpoints": [
+      "http://127.0.0.1:8000/v1",
+      "http://192.168.11.86:8000/v1"
+    ],
+    "temperature": 0.1,
+    "seed": 42
+  },
+  "plan_parameters": {
+    "tube_length_mm": 500,
+    "tube_od_mm": 89,
+    "tube_wall_thickness_mm": 3,
+    "shaft_od_mm": 20,
+    "shaft_id_mm": 12,
+    "shaft_extension_mm": 25
+  },
+  "shape_type": "assembly",
+  "tool": "build123d.script"
+}

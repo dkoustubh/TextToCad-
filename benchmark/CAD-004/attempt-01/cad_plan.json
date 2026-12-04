@@ -1,0 +1,24 @@
+{
+  "tool": "build123d.script",
+  "shape_type": "mechanical_bearing_housing",
+  "length_mm": null,
+  "width_mm": null,
+  "height_mm": null,
+  "diameter_mm": null,
+  "holes": [],
+  "features": [],
+  "parameters": {
+    "base_length": 120.0,
+    "base_width": 80.0,
+    "base_thickness": 10.0,
+    "housing_diameter": 70.0,
+    "housing_height": 35.0,
+    "bore_diameter": 35.0,
+    "mount_diameter": 10.0,
+    "mount_spacing_x": 90.0,
+    "mount_spacing_y": 50.0,
+    "fillet_radius": 3.0
+  },
+  "python_script": "import build123d as bd\n\n# Parameters\nBASE_L = 120.0\nBASE_W = 80.0\nBASE_T = 10.0\nHOUSING_D = 70.0\nHOUSING_H = 35.0\nBORE_D = 35.0\nMOUNT_D = 10.0\nMOUNT_SPACING_X = 90.0\nMOUNT_SPACING_Y = 50.0\nFILLET_R = 3.0\n\nwith bd.BuildPart() as part:\n    # 1. Create the base plate\n    # Box is centered at origin by default\n    bd.Box(BASE_L, BASE_W, BASE_T)\n    \n    # 2. Create the raised central housing\n    # Place sketch on the top face of the base plate\n    with bd.BuildSketch(bd.Plane.XY.offset(BASE_T / 2)):\n        bd.Circle(radius=HOUSING_D / 2)\n    bd.extrude(amount=HOUSING_H)\n    \n    # 3. Create the central through bore\n    # Cut from the top of the housing through the base\n    with bd.BuildSketch(bd.Plane.XY):\n        bd.Circle(radius=BORE_D / 2)\n    bd.extrude(amount=BASE_T + HOUSING_H, both=True, mode=bd.Mode.SUBTRACT)\n    \n    # 4. Create the four mounting holes\n    hole_locations = [\n        (MOUNT_SPACING_X / 2, MOUNT_SPACING_Y / 2),\n        (-MOUNT_SPACING_X / 2, MOUNT_SPACING_Y / 2),\n        (MOUNT_SPACING_X / 2, -MOUNT_SPACING_Y / 2),\n        (-MOUNT_SPACING_X / 2, -MOUNT_SPACING_Y / 2),\n    ]\n    \n    with bd.BuildSketch(bd.Plane.XY):\n        for loc in hole_locations:\n            # Pass center coordinate directly to Circle\n            bd.Circle(radius=MOUNT_D / 2, center=loc)\n    bd.extrude(amount=BASE_T, both=True, mode=bd.Mode.SUBTRACT)\n    \n    # 5. Apply fillets to the external housing top edge\n    # Find the top face (highest Z)\n    top_face = part.faces().sort_by(bd.Axis.Z)[-1]\n    # Filter edges of the top face\n    top_edges = top_face.edges()\n    # The outer edge is the one with the larger radius/length\n    outer_edge = max(top_edges, key=lambda e: e.length)\n    bd.fillet(outer_edge, radius=FILLET_R)\n\nmodel = part.part",
+  "explanation": "The previous script failed because `bd.Location` is not a context manager and cannot be used with the `with` statement. In build123d, to place multiple circles in a sketch at specific coordinates, you should pass the center point directly to the `Circle` constructor. Additionally, I have refined the face selection for the fillet to ensure it targets the outer top edge of the housing specifically, and adjusted the extrusion logic to ensure the bore and mounting holes are correctly subtracted from the combined geometry."
+}

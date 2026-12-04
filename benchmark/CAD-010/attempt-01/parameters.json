@@ -1,0 +1,27 @@
+{
+  "llm_settings": {
+    "model": "google/gemma-4-31B-it",
+    "endpoint": "http://127.0.0.1:8000/v1",
+    "fallback_endpoints": [
+      "http://127.0.0.1:8000/v1",
+      "http://192.168.11.86:8000/v1"
+    ],
+    "temperature": 0.1,
+    "seed": 42
+  },
+  "plan_parameters": {
+    "shaft_length": 300.0,
+    "shaft_diameter": 30.0,
+    "roller_length": 400.0,
+    "roller_diameter": 89.0,
+    "sprocket_od": 100.0,
+    "sprocket_bore": 30.0,
+    "sprocket_thickness": 20.0,
+    "sprocket_offset": 50.0,
+    "housing_size": 80.0,
+    "housing_bore": 35.0,
+    "bracket_thickness": 15.0
+  },
+  "shape_type": "compound",
+  "tool": "build123d.script"
+}

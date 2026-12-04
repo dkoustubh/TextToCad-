@@ -1,0 +1,117 @@
+{
+  "test_id": "CAD-005",
+  "attempt": "attempt-01",
+  "duration_ms": 17820.22,
+  "pipeline_success": true,
+  "preview_generated": true,
+  "occ_inspection": {
+    "step_reimport_ok": true,
+    "brep_valid": true,
+    "volume_mm3": 57596.814,
+    "surface_area_mm2": 22629.593,
+    "bounding_box": {
+      "size_x": 100.0,
+      "size_y": 50.0,
+      "size_z": 100.0,
+      "min": [
+        -50.0,
+        -25.0,
+        -50.0
+      ],
+      "max": [
+        50.0,
+        25.0,
+        50.0
+      ]
+    },
+    "solid_count": 1,
+    "shell_count": 1,
+    "face_count": 22,
+    "edge_count": 48,
+    "cylindrical_faces": [
+      {
+        "radius_mm": 4.0,
+        "diameter_mm": 8.0,
+        "origin": [
+          -40.0,
+          -15.0,
+          0.0
+        ],
+        "axis": [
+          -0.0,
+          -0.0,
+          -1.0
+        ]
+      },
+      {
+        "radius_mm": 4.0,
+        "diameter_mm": 8.0,
+        "origin": [
+          -40.0,
+          15.0,
+          0.0
+        ],
+        "axis": [
+          -0.0,
+          -0.0,
+          -1.0
+        ]
+      },
+      {
+        "radius_mm": 4.0,
+        "diameter_mm": 8.0,
+        "origin": [
+          40.0,
+          -15.0,
+          0.0
+        ],
+        "axis": [
+          -0.0,
+          -0.0,
+          -1.0
+        ]
+      },
+      {
+        "radius_mm": 4.0,
+        "diameter_mm": 8.0,
+        "origin": [
+          40.0,
+          15.0,
+          0.0
+        ],
+        "axis": [
+          -0.0,
+          -0.0,
+          -1.0
+        ]
+      }
+    ],
+    "detected_cyl_radii_mm": [
+      4.0
+    ]
+  },
+  "score": {
+    "total_score": 100.0,
+    "passed": true,
+    "breakdown": {
+      "dimensional_accuracy_25": 25.0,
+      "feature_completeness_25": 25.0,
+      "shape_correctness_20": 20.0,
+      "geometric_validity_15": 15.0,
+      "parametric_editability_10": 10.0,
+      "export_integrity_5": 5.0
+    },
+    "expected_dims_sorted_mm": [
+      100.0,
+      100.0,
+      50.0
+    ],
+    "actual_dims_sorted_mm": [
+      100.0,
+      100.0,
+      50.0
+    ],
+    "critical_failures": []
+  },
+  "error": null
+}

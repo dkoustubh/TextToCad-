@@ -1,0 +1,20 @@
+{
+  "tool": "build123d.script",
+  "shape_type": "assembly",
+  "length_mm": null,
+  "width_mm": null,
+  "height_mm": null,
+  "diameter_mm": null,
+  "holes": [],
+  "features": [],
+  "parameters": {
+    "tube_length_mm": 500,
+    "tube_od_mm": 89,
+    "tube_wall_thickness_mm": 3,
+    "shaft_od_mm": 20,
+    "shaft_id_mm": 12,
+    "shaft_extension_mm": 25
+  },
+  "python_script": "import math\nimport build123d as bd\n\n# Parameters\nTUBE_L = 500.0\nTUBE_OD = 89.0\nTUBE_WALL = 3.0\nSHAFT_OD = 20.0\nSHAFT_ID = 12.0\nSHAFT_EXT = 25.0\n\n# Derived parameters\nTUBE_ID = TUBE_OD - (2 * TUBE_WALL)\nSHAFT_TOTAL_L = TUBE_L + (2 * SHAFT_EXT)\n\n# 1. Create the Outer Tube\nwith bd.BuildPart() as tube_part:\n    # Outer shell\n    bd.Cylinder(radius=TUBE_OD / 2, height=TUBE_L)\n    # Hollow out the center\n    bd.Cylinder(radius=TUBE_ID / 2, height=TUBE_L + 2, mode=bd.Mode.SUBTRACT)\n\n# 2. Create the Internal Shaft\nwith bd.BuildPart() as shaft_part:\n    # Outer shaft body\n    bd.Cylinder(radius=SHAFT_OD / 2, height=SHAFT_TOTAL_L)\n    # Hollow out the shaft\n    bd.Cylinder(radius=SHAFT_ID / 2, height=SHAFT_TOTAL_L + 2, mode=bd.Mode.SUBTRACT)\n\n# 3. Create the End Caps\n# We only need to define one and mirror/copy it\nwith bd.BuildPart() as cap_part:\n    # The cap fills the space between shaft OD and tube ID\n    bd.Cylinder(radius=TUBE_ID / 2, height=TUBE_WALL)\n    # Subtract the shaft hole from the cap\n    bd.Cylinder(radius=SHAFT_OD / 2, height=TUBE_WALL + 2, mode=bd.Mode.SUBTRACT)\n\n# Positioning\n# Tube is centered at origin\ntube_loc = bd.Location((0, 0, 0))\n\n# Shaft is centered at origin\nshaft_loc = bd.Location((0, 0, 0))\n\n# Caps are placed at the ends of the tube\n# Cap 1: Top end\ncap1_loc = bd.Location((0, 0, TUBE_L / 2))\n# Cap 2: Bottom end\ncap2_loc = bd.Location((0, 0, -TUBE_L / 2))\n\n# Combine into a final assembly\nmodel = bd.Compound(\n    children=[\n        tube_part.part.moved(tube_loc),\n        shaft_part.part.moved(shaft_loc),\n        cap_part.part.moved(cap1_loc),\n        cap_part.part.moved(cap2_loc)\n    ]\n)",
+  "explanation": "The design consists of three main components: a thin-walled outer tube, a central shaft, and two end caps. The outer tube is created by subtracting a smaller cylinder from a larger one. The shaft is a hollow cylinder that extends beyond the tube's length. The end caps are solid discs that bridge the gap between the shaft's outer diameter and the tube's inner diameter, ensuring a watertight solid assembly. All components are aligned along the Z-axis."
+}

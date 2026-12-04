@@ -1,0 +1,3 @@
+[CAD-008 attempt-03] Starting fresh generation...
+Duration: 26931.83 ms | Score: 74.82% | Passed: False
+Critical failures: Missing/incorrect feature: expected >=8x Ø10.0mm, found 2 unique

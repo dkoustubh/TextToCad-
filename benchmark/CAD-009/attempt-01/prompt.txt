@@ -1,0 +1,1 @@
+Create a pillow block bearing support with a base plate of 140 mm length, 60 mm width and 10 mm thickness. Add a raised bearing housing measuring 70 mm in diameter and 35 mm in height. Create a central bore of 30 mm diameter. Add two 12 mm diameter mounting holes on the base plate, with 100 mm centre-to-centre spacing. Make the housing symmetric about the base plate centreline.

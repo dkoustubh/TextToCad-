@@ -1,0 +1,467 @@
+# MASTER IMPLEMENTATION PROMPT: Advanced AI CAD Pipeline + Autodesk Inventor MCP Integration
+
+## PROJECT OBJECTIVE
+
+Upgrade our existing 2D-to-3D AI CAD conversion project into a production-grade AI-powered mechanical engineering CAD platform.
+
+Reference repository:
+https://github.com/Modern-CAD/inventor-ai-mcp-server.git
+
+Your responsibility is to inspect our existing project, understand its architecture, and integrate the useful capabilities of Modern CAD Inventor AI MCP into our application.
+
+Do not simply clone the repository. Evaluate its architecture, documentation, tools and examples, then implement equivalent or compatible functionality wherever technically and legally possible.
+
+The objective is to create a system that can understand engineering drawings, accurately reconstruct mechanical parts in 3D, validate geometry, and interact with Autodesk Inventor.
+
+---
+
+# PHASE 1: EXISTING PROJECT AUDIT
+
+Before making any changes:
+
+1. Inspect the complete existing project.
+2. Understand the frontend, backend, AI inference architecture and CAD generation engine.
+3. Identify existing:
+   - Drawing ingestion modules.
+   - OCR and computer vision components.
+   - LLM integration.
+   - CAD planning engine.
+   - build123d / OpenCascade implementation.
+   - STEP/DXF import-export.
+   - Autodesk API integrations.
+   - MCP servers and tools.
+4. Identify bugs, incomplete implementations and duplicated functionality.
+5. Preserve all existing working features.
+
+Create a technical audit document:
+PROJECT_AUDIT.md
+
+Create a new Git branch:
+feature/inventor-ai-integration
+
+Never modify or delete the original branch.
+
+# PHASE 2: ANALYSE MODERN CAD INVENTOR MCP
+
+Clone or inspect:
+https://github.com/Modern-CAD/inventor-ai-mcp-server.git
+
+Study:
+- README.md
+- TOOLS.md
+- EXAMPLES.md
+- Available tool descriptions.
+- Inventor automation capabilities.
+- Installation requirements.
+- API dependencies.
+- Licensing restrictions.
+
+IMPORTANT:
+The repository identifies itself as proprietary commercial software. Do not attempt to bypass licensing, extract proprietary source code or assume that cloning its public repository gives access to its implementation.
+
+Create:
+INVENTOR_MCP_ANALYSIS.md
+
+Identify useful capabilities that we can legitimately integrate through commercial access or independently implement using Autodesk Inventor APIs.
+
+# PHASE 3: BUILD OUR INVENTOR INTEGRATION LAYER
+
+Create a modular architecture:
+
+backend/
+  integrations/
+    inventor/
+      inventor_client.py
+      inventor_mcp_adapter.py
+      inventor_connection.py
+      inventor_document.py
+      inventor_geometry.py
+      inventor_drawing.py
+      inventor_assembly.py
+      inventor_export.py
+      inventor_validation.py
+      inventor_config.py
+
+The exact structure may follow existing project conventions.
+
+Implement the following capabilities:
+
+### A. Inventor connection
+- Detect Autodesk Inventor installation.
+- Detect running Inventor instances.
+- Establish a connection through supported Windows COM/API mechanisms.
+- Provide connection health monitoring.
+- Support remote communication from our existing Linux/macOS-capable backend where applicable.
+- Handle disconnected sessions gracefully.
+
+Autodesk Inventor COM automation must execute on a supported Windows environment. Do not attempt to execute Windows COM automation directly on Linux.
+
+### B. Part modelling
+Support:
+- Create new part documents.
+- Create sketches.
+- Create extrusions.
+- Create revolutions.
+- Create holes.
+- Create slots.
+- Create fillets.
+- Create chamfers.
+- Create patterns.
+- Create shell operations.
+- Create work planes.
+- Create parametric features.
+
+### C. Assembly modelling
+Support:
+- Create assembly documents.
+- Import multiple parts.
+- Position components.
+- Apply assembly constraints.
+- Create component hierarchies.
+- Inspect assembly properties.
+- Generate BOM.
+
+### D. Engineering drawings
+Support:
+- Generate 2D engineering drawings from 3D models.
+- Front, top, side and isometric views.
+- Section views.
+- Detail views.
+- Dimension annotations.
+- Drawing sheet configuration.
+- DXF and PDF exports.
+
+### E. File management
+Support:
+- STEP import/export.
+- STL import/export.
+- DXF import/export.
+- PDF drawing export.
+- Native Inventor IPT, IAM and IDW files.
+
+Never overwrite original source files.
+
+# PHASE 4: IMPROVE THE 2D DRAWING INTELLIGENCE ENGINE
+
+This is the highest-priority part of the project.
+
+The existing system must become substantially better at interpreting mechanical drawings.
+
+Implement a multi-stage drawing analysis engine.
+
+### Stage 1: Drawing preprocessing
+- PDF page extraction.
+- DWG/DXF parsing where supported.
+- Image enhancement.
+- Noise removal.
+- Line detection.
+- Text and dimension detection.
+- Drawing boundary detection.
+- View identification.
+
+### Stage 2: Geometric feature extraction
+
+Detect:
+- Circles.
+- Holes.
+- Slots.
+- Rectangles.
+- Arcs.
+- Fillets.
+- Chamfers.
+- Threads and thread callouts.
+- Centerlines.
+- Hidden lines.
+- Section boundaries.
+- Dimensions and tolerances.
+
+### Stage 3: Multi-view understanding
+
+Understand relationships between:
+- Front view.
+- Top view.
+- Side view.
+- Isometric view.
+- Section views.
+
+Use cross-view reasoning to reconstruct the actual geometry.
+
+Do not generate 3D geometry from a single drawing view if additional views are available.
+
+### Stage 4: AI CAD planning
+
+Use our existing Gemma 31B / Mistral inference infrastructure.
+
+Generate a structured CAD plan containing:
+
+- Part dimensions.
+- Material assumptions.
+- Feature tree.
+- Sketch definitions.
+- Extrusion depths.
+- Hole locations.
+- Hole diameters.
+- Cutout dimensions.
+- Fillet radii.
+- Chamfer dimensions.
+- Geometric constraints.
+- Confidence scores.
+- Unresolved ambiguities.
+
+Use structured JSON output and validate it before executing geometry operations.
+
+Do not allow the LLM to directly generate unrestricted executable code.
+
+# PHASE 5: ADVANCED GEOMETRY GENERATION
+
+Improve our existing build123d / OpenCascade pipeline.
+
+Requirements:
+
+1. Generate parametric models rather than approximate visual shapes.
+2. Preserve every identifiable hole, slot and cutout.
+3. Correctly interpret engineering dimensions.
+4. Maintain correct scale and units.
+5. Support multiple connected and disconnected bodies.
+6. Support complex mechanical parts.
+7. Generate a feature history.
+8. Detect invalid solids.
+9. Detect self-intersections and geometric errors.
+10. Validate exported STEP files.
+
+Implement automatic geometry repair only where safe and measurable.
+
+Never silently omit a feature because the geometry operation failed.
+
+# PHASE 6: DRAWING-TO-3D VALIDATION ENGINE
+
+Build a dedicated validation subsystem.
+
+Compare the original drawing with the generated 3D model.
+
+Create checks for:
+
+- Missing holes.
+- Missing slots.
+- Missing cutouts.
+- Incorrect hole positions.
+- Incorrect hole diameters.
+- Incorrect extrusion depth.
+- Incorrect part thickness.
+- Missing fillets.
+- Missing chamfers.
+- Incorrect overall dimensions.
+- Incorrect feature count.
+- Incorrect orientation.
+
+Where possible, use:
+- OpenCascade geometric measurements.
+- Projection comparison.
+- Computer vision.
+- Dimension consistency checks.
+- Multi-view comparison.
+
+Generate a validation report with:
+
+- Total detected features.
+- Successfully reconstructed features.
+- Missing features.
+- Incorrect dimensions.
+- Uncertain features.
+- Geometry validity.
+- Overall confidence score.
+
+Do not represent an AI confidence score as a mathematically verified accuracy percentage.
+
+# PHASE 7: MCP TOOL INTEGRATION
+
+Integrate the Inventor capabilities into our existing MCP infrastructure.
+
+Create tools with clear descriptions and typed input schemas.
+
+Suggested tools:
+
+inventor_connect
+inventor_health_check
+inventor_open_document
+inventor_import_step
+inventor_create_part
+inventor_create_sketch
+inventor_extrude
+inventor_create_hole
+inventor_create_fillet
+inventor_create_chamfer
+inventor_create_assembly
+inventor_generate_drawing
+inventor_get_model_properties
+inventor_validate_geometry
+inventor_export_step
+inventor_export_dxf
+inventor_export_pdf
+
+Expose these tools to our existing AI agent through the established MCP architecture.
+
+If commercial Modern CAD MCP access is available, implement it as an optional provider.
+
+Otherwise, implement our own Autodesk Inventor API adapter.
+
+Do not duplicate existing tools unnecessarily.
+
+# PHASE 8: AI AGENT WORKFLOW
+
+Implement an intelligent end-to-end workflow:
+
+USER UPLOADS 2D DRAWING
+        |
+DRAWING PREPROCESSING
+        |
+OCR + COMPUTER VISION
+        |
+MULTI-VIEW ANALYSIS
+        |
+GEOMETRY EXTRACTION
+        |
+GEMMA / MISTRAL CAD PLANNING
+        |
+STRUCTURED CAD PLAN
+        |
+BUILD123D / OPENCASCADE
+        |
+3D MODEL GENERATION
+        |
+GEOMETRY VALIDATION
+        |
+AUTODESK INVENTOR INTEGRATION
+        |
+ENGINEERING DRAWING GENERATION
+        |
+FINAL EXPORT
+
+The agent should be able to explain:
+- What it detected.
+- How it interpreted the drawing.
+- Which features it reconstructed.
+- Which features remain uncertain.
+- What needs manual engineering verification.
+
+# PHASE 9: FRONTEND VALUE ADDITIONS
+
+Upgrade our existing frontend without removing its existing functionality.
+
+Add a dedicated Autodesk Inventor integration panel containing:
+
+1. Inventor connection status.
+2. Server health.
+3. Current document.
+4. Active CAD session.
+5. Import STEP button.
+6. Open in Inventor action.
+7. Generate drawing action.
+8. Export STEP/DXF/PDF actions.
+9. Geometry validation status.
+10. Execution logs.
+
+Add a drawing intelligence panel:
+
+- Original 2D drawing.
+- Detected dimensions.
+- Extracted geometric features.
+- AI-generated CAD plan.
+- Generated 3D model.
+- Feature tree.
+- Validation report.
+
+Add a comparison mode showing original drawing and generated model side by side.
+
+Use a professional mechanical engineering software interface.
+
+# PHASE 10: PERFORMANCE AND RELIABILITY
+
+Implement:
+- Background processing for large drawings.
+- Job queues.
+- Progress reporting.
+- Structured logging.
+- Retry mechanisms.
+- Timeouts.
+- Error handling.
+- Resource monitoring.
+- Model caching where appropriate.
+- Cancellation of running jobs.
+- Audit history.
+
+Avoid blocking the main backend while Inventor is performing a long-running operation.
+
+# PHASE 11: TESTING
+
+Create automated tests for:
+
+1. Drawing preprocessing.
+2. Dimension extraction.
+3. Hole detection.
+4. CAD plan validation.
+5. 3D geometry generation.
+6. STEP export.
+7. Geometry validation.
+8. Inventor connection.
+9. Inventor import/export.
+10. MCP tool execution.
+
+Where Autodesk Inventor is unavailable, use mocked integration tests and clearly mark real Inventor tests as pending.
+
+Do not report mocked tests as successful real Inventor integration tests.
+
+# PHASE 12: DOCUMENTATION AND DELIVERY
+
+Create:
+
+- PROJECT_AUDIT.md
+- INVENTOR_MCP_ANALYSIS.md
+- INVENTOR_INTEGRATION.md
+- ARCHITECTURE.md
+- INSTALLATION.md
+- TESTING_REPORT.md
+- CHANGELOG.md
+
+Provide:
+- New Git branch.
+- List of modified and created files.
+- Integration architecture.
+- Dependencies.
+- Installation requirements.
+- Configuration instructions.
+- Test results.
+- Known limitations.
+- Commercial licensing requirements.
+
+# STRICT IMPLEMENTATION RULES
+
+1. Preserve all existing project functionality.
+2. Never delete existing Qdrant collections, databases or project data.
+3. Never overwrite original CAD drawings.
+4. Never hardcode credentials.
+5. Do not expose API keys.
+6. Do not install unnecessary dependencies.
+7. Do not fabricate Autodesk Inventor capabilities.
+8. Do not claim successful integration without an actual connection test.
+9. Keep the Inventor integration modular and optional.
+10. Use our existing Gemma 31B / Mistral infrastructure.
+11. Use existing MCP architecture wherever possible.
+12. Make incremental commits on the new branch.
+13. Test every major component before moving to the next phase.
+
+# EXECUTION INSTRUCTIONS
+
+Do not stop after producing an architecture document.
+
+Start by auditing the existing project and inspecting the reference repository.
+
+Then implement the compatible functionality incrementally.
+
+If a Windows Inventor workstation or commercial MCP license is unavailable, complete all independent components and provide a clear setup procedure for the remaining integration.
+
+Do not wait for unnecessary confirmation. Make safe implementation decisions independently.
+
+FINAL OBJECTIVE:
+
+Deliver an advanced AI mechanical CAD platform that can read a real engineering drawing, understand its geometry, generate an accurate parametric 3D model, validate missing features, communicate with Autodesk Inventor and produce professional engineering deliverables.

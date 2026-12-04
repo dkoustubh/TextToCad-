@@ -1,0 +1,3 @@
+[CAD-002 attempt-03] Starting fresh generation...
+Duration: 15202.74 ms | Score: 75.0% | Passed: False
+Critical failures: Missing/incorrect feature: expected >=4x Ø3.0mm, found 0 unique

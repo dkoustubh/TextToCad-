@@ -1,0 +1,23 @@
+{
+  "tool": "build123d.script",
+  "shape_type": "industrial_drive_shaft",
+  "length_mm": null,
+  "width_mm": null,
+  "height_mm": null,
+  "diameter_mm": null,
+  "holes": [],
+  "features": [],
+  "parameters": {
+    "overall_length": 200.0,
+    "main_diameter": 30.0,
+    "main_length": 120.0,
+    "end_diameter": 25.0,
+    "end_length": 40.0,
+    "keyway_width": 8.0,
+    "keyway_depth": 4.0,
+    "keyway_length": 80.0,
+    "chamfer_radius": 2.0
+  },
+  "python_script": "import build123d as bd\n\n# Parameters\nOVERALL_LENGTH = 200.0\nMAIN_DIA = 30.0\nMAIN_LEN = 120.0\nEND_DIA = 25.0\nEND_LEN = 40.0\nKEYWAY_W = 8.0\nKEYWAY_D = 4.0\nKEYWAY_L = 80.0\nCHAMFER_R = 2.0\n\nwith bd.BuildPart() as part:\n    # Create the main central section\n    # Cylinder is created centered at origin by default\n    main_shaft = bd.Cylinder(radius=MAIN_DIA / 2, height=MAIN_LEN)\n    \n    # Create the two end sections\n    # Positioned relative to the center of the main shaft\n    bd.Cylinder(radius=END_DIA / 2, height=END_LEN, center=(0, 0, -(MAIN_LEN / 2 + END_LEN / 2)))\n    bd.Cylinder(radius=END_DIA / 2, height=END_LEN, center=(0, 0, (MAIN_LEN / 2 + END_LEN / 2)))\n\n    # Create the keyway\n    # The keyway is a box subtracted from the top of the main shaft\n    # We position the box so its bottom face is at (MAIN_DIA/2 - KEYWAY_D) and top is at MAIN_DIA/2\n    # Center of box is at (MAIN_DIA/2 - KEYWAY_D/2)\n    keyway_center = (0, (MAIN_DIA / 2) - (KEYWAY_D / 2), 0)\n    bd.Box(KEYWAY_W, KEYWAY_D, KEYWAY_L, center=keyway_center, mode=bd.Mode.SUBTRACT)\n\n    # Apply chamfers to the external ends\n    # Find the faces at the extreme Z ends\n    end_faces = part.faces().sort_by(bd.Axis.Z)\n    bottom_face = end_faces[0]\n    top_face = end_faces[-1]\n    \n    # Chamfer the circular edges of these faces\n    # We filter for edges that are not part of the keyway (if any) and are on the outer perimeter\n    part.chamfer(bottom_face.edges(), length=CHAMFER_R)\n    part.chamfer(top_face.edges(), length=CHAMFER_R)\n\nmodel = part.part",
+  "explanation": "The previous script failed because `bd.Location` is a data object, not a context manager; it cannot be used with the `with` statement. To move objects in build123d, one should use the `align` method or specify the `location` parameter within the primitive constructor. Additionally, the keyway subtraction was slightly misaligned relative to the shaft surface, and the chamfering logic was updated to use the `chamfer` method on the edges of the end faces correctly. I have restructured the shaft construction to be additive and then subtracted the keyway using a properly positioned Box."
+}

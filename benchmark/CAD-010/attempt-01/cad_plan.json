@@ -1,0 +1,25 @@
+{
+  "tool": "build123d.script",
+  "shape_type": "compound",
+  "length_mm": null,
+  "width_mm": null,
+  "height_mm": null,
+  "diameter_mm": null,
+  "holes": [],
+  "features": [],
+  "parameters": {
+    "shaft_length": 300.0,
+    "shaft_diameter": 30.0,
+    "roller_length": 400.0,
+    "roller_diameter": 89.0,
+    "sprocket_od": 100.0,
+    "sprocket_bore": 30.0,
+    "sprocket_thickness": 20.0,
+    "sprocket_offset": 50.0,
+    "housing_size": 80.0,
+    "housing_bore": 35.0,
+    "bracket_thickness": 15.0
+  },
+  "python_script": "import build123d as bd\n\n# --- Parameters ---\nSHAFT_L = 300.0\nSHAFT_D = 30.0\nROLLER_L = 400.0\nROLLER_D = 89.0\nSPROCKET_OD = 100.0\nSPROCKET_BORE = 30.0\nSPROCKET_THICK = 20.0\nSPROCKET_OFFSET = 50.0\nHOUSING_SIZE = 80.0\nHOUSING_BORE = 35.0\nBRACKET_THICK = 15.0\n\n# 1. Drive Shaft\nwith bd.BuildPart() as shaft_builder:\n    bd.Cylinder(radius=SHAFT_D/2, height=SHAFT_L, axis=bd.Axis.Z)\n    shaft_part = shaft_builder.part\n\n# 2. Drive Roller\nwith bd.BuildPart() as roller_builder:\n    bd.Cylinder(radius=ROLLER_D/2, height=ROLLER_L, axis=bd.Axis.Z)\n    # Subtract bore for the shaft\n    bd.Cylinder(radius=SHAFT_D/2, height=ROLLER_L + 2, axis=bd.Axis.Z, mode=bd.Mode.SUBTRACT)\n    roller_part = roller_builder.part\n\n# 3. Sprockets\nwith bd.BuildPart() as sprocket_builder:\n    bd.Cylinder(radius=SPROCKET_OD/2, height=SPROCKET_THICK, axis=bd.Axis.Z)\n    bd.Cylinder(radius=SPROCKET_BORE/2, height=SPROCKET_THICK + 2, axis=bd.Axis.Z, mode=bd.Mode.SUBTRACT)\n    sprocket_part = sprocket_builder.part\n\n# 4. Bearing Housing with Bracket\nwith bd.BuildPart() as housing_builder:\n    # Main block\n    bd.Box(HOUSING_SIZE, HOUSING_SIZE, HOUSING_SIZE)\n    # Bearing Bore (along Z axis)\n    bd.Cylinder(radius=HOUSING_BORE/2, height=HOUSING_SIZE + 2, axis=bd.Axis.Z, mode=bd.Mode.SUBTRACT)\n    \n    # Mounting Bracket (Flange)\n    with bd.BuildSketch(bd.Plane.XZ):\n        bd.Rectangle(HOUSING_SIZE * 1.2, HOUSING_SIZE * 1.2)\n    bd.extrude(amount=BRACKET_THICK, mode=bd.Mode.ADD)\n    \n    # Mounting holes\n    with bd.BuildSketch(bd.Plane.XZ):\n        with bd.PolarLocations(radius=HOUSING_SIZE/2, count=4):\n            bd.Circle(radius=5)\n    bd.extrude(amount=HOUSING_SIZE * 2, both=True, mode=bd.Mode.SUBTRACT)\n    housing_part = housing_builder.part\n\n# --- Assembly Positioning ---\n# Use bd.Location for moving parts\n\n# Shaft is centered at origin\nshaft_final = shaft_part.moved(bd.Location((0, 0, 0)))\n\n# Roller is centered at origin\nroller_final = roller_part.moved(bd.Location((0, 0, 0)))\n\n# Sprockets positioned symmetrically\n# Offset from the center of the shaft\nsprocket_z = (SHAFT_L / 2) - SPROCKET_OFFSET\nsprocket1_final = sprocket_part.moved(bd.Location((0, 0, sprocket_z)))\nsprocket2_final = sprocket_part.moved(bd.Location((0, 0, -sprocket_z)))\n\n# Housings positioned at the ends of the shaft\n# Shifted in Y to avoid the roller\nhousing_y = (ROLLER_D / 2) + (HOUSING_SIZE / 2)\nhousing1_final = housing_part.moved(bd.Location((0, housing_y, SHAFT_L / 2)))\nhousing2_final = housing_part.moved(bd.Location((0, housing_y, -SHAFT_L / 2)))\n\n# Create final compound\nmodel = bd.Compound(children=[\n    shaft_final,\n    roller_final,\n    sprocket1_final,\n    sprocket2_final,\n    housing1_final,\n    housing2_final\n])",
+  "explanation": "The primary error was a TypeError caused by passing a `bd.Vector` directly into the `.moved()` method of a shape. In build123d, `.moved()` expects a `Location` object (which defines a coordinate system), not just a translation vector. I have corrected this by using `bd.Location(bd.Vector(...))` or the more idiomatic `bd.Compound` approach. Additionally, I fixed the `BuildPart` logic: `bd.extrude` is a method of the builder or a standalone function, but the original script mixed styles. I have updated the script to use the modern build123d API, ensuring all components are created as separate parts and then assembled into a final compound with correct spatial offsets."
+}
