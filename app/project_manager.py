@@ -18,6 +18,8 @@ class ProjectManager:
     def __init__(self):
         self.base_dir = os.path.join(settings.EXPORT_DIR, "projects")
         os.makedirs(self.base_dir, exist_ok=True)
+        self._redo_stacks: Dict[str, List[str]] = {}
+        self._active_cursor: Dict[str, str] = {}
         self._ensure_default_project()
 
     def _ensure_default_project(self):
@@ -197,6 +199,8 @@ class ProjectManager:
         project.current_version = next_v_num
         project.updated_at = time.time()
         self._save_project(project)
+        self._active_cursor[project_id] = v_info.version_label
+        self._redo_stacks[project_id] = []
         return v_info
 
     def update_version(
@@ -259,6 +263,34 @@ class ProjectManager:
                 duration_ms=target_v.duration_ms
             )
         return None
+
+    def undo_version(self, project_id: str) -> Optional[VersionInfo]:
+        """Step back to the previous version in project history without deleting versions."""
+        project = self.get_project(project_id)
+        if not project or len(project.versions) < 2:
+            return None
+        cur_label = self._active_cursor.get(project_id) or project.versions[-1].version_label
+        idx = next((i for i, v in enumerate(project.versions) if v.version_label == cur_label), len(project.versions) - 1)
+        if idx <= 0:
+            return None
+        self._redo_stacks.setdefault(project_id, []).append(project.versions[idx].version_label)
+        prev_v = project.versions[idx - 1]
+        self._active_cursor[project_id] = prev_v.version_label
+        return prev_v
+
+    def redo_version(self, project_id: str) -> Optional[VersionInfo]:
+        """Step forward to a previously undone version."""
+        project = self.get_project(project_id)
+        if not project:
+            return None
+        stack = self._redo_stacks.get(project_id) or []
+        if not stack:
+            return None
+        next_label = stack.pop()
+        target_v = next((v for v in project.versions if v.version_label == next_label), None)
+        if target_v:
+            self._active_cursor[project_id] = target_v.version_label
+        return target_v
 
     def delete_version(self, project_id: str, version_label: str) -> bool:
         project = self.get_project(project_id)

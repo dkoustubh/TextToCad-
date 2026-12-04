@@ -91,18 +91,24 @@ def classify_prompt_intent(prompt: str, has_previous_code: bool = False) -> Tupl
     # Relative / follow-up modification phrases
     relative_mod_phrases = [
         "increase", "decrease", "reduce", "change the", "change its", "modify the",
-        "update the", "fillet the", "chamfer the", "make it", "resize", "thicker",
-        "thinner", "taller", "wider", "longer", "shorter", "extend the", "set the",
+        "update the", "fillet the", "chamfer the", "make it", "make the", "resize", "thicker",
+        "thinner", "taller", "wider", "longer", "shorter", "bigger", "smaller", "stronger",
+        "extend the", "set the", "round the", "add rounded", "remove ", "delete ",
         "to it", "on it", "in it", "from it", "also add", "now add", "then add",
-        "add a hole", "add holes", "drill a hole", "drill holes", "add 4 holes",
-        "add 2 holes", "add four holes", "add two holes", "add corner holes",
+        "add a hole", "add holes", "drill a hole", "drill holes", "add 4 ", "add four ",
+        "add 2 ", "add two ", "add mounting holes", "add corner holes",
         "add fillets", "add chamfers", "add a slot", "add slots", "add stiffener",
-        "add gusset"
+        "add gusset", "central hole"
     ]
     has_rel_mod = any(phrase in p for phrase in relative_mod_phrases)
 
     if not has_previous_code:
         return True, False
+
+    # Explicit comparative/modification intent (e.g. "make the bracket stronger", "make the central hole bigger")
+    explicit_mod_words = ("thicker", "thinner", "longer", "shorter", "wider", "taller", "bigger", "smaller", "stronger", "round the", "remove ", "delete ")
+    if any(w in p for w in explicit_mod_words):
+        return False, True
 
     # If the user prompt specifically uses relative modification phrases on the existing model:
     # e.g., "now add 4 holes of 8mm", "increase thickness to 15mm", "make it 20mm wider"
@@ -181,12 +187,17 @@ class ParametricModifier:
             code = re.sub(r"Box\s*\([^)]*\)", f"Box({l}, {w}, {h})", code)
             params.update({"length_mm": l, "width_mm": w, "height_mm": h})
 
-        # 2. Check for length / X modifications
-        if ("length" in p or "long" in p) and nums:
-            val = nums[0]
+        # 2. Check for length / X modifications (with or without explicit number)
+        if "length" in p or "long" in p:
+            if nums:
+                val = nums[0]
+            else:
+                m_len = re.search(r"(?:length|horizontal_length|base_length)\s*=\s*(\d+(?:\.\d+)?)", code)
+                cur_len = float(m_len.group(1)) if m_len else 150.0
+                val = cur_len - 30.0 if ("decrease" in p or "reduce" in p or "shorter" in p) else cur_len + 50.0
             params["length_mm"] = val
-            if re.search(r"length\s*=\s*\d+(?:\.\d+)?", code):
-                code = re.sub(r"length\s*=\s*\d+(?:\.\d+)?", f"length = {val}", code)
+            if re.search(r"(?:length|horizontal_length|base_length)\s*=\s*\d+(?:\.\d+)?", code):
+                code = re.sub(r"((?:length|horizontal_length|base_length)\s*=\s*)\d+(?:\.\d+)?", rf"\g<1>{val}", code, count=1)
             elif re.search(r"bd\.Box\s*\(\s*\d+(?:\.\d+)?\s*,", code):
                 code = re.sub(r"bd\.Box\s*\(\s*\d+(?:\.\d+)?\s*,", f"bd.Box({val},", code)
             elif re.search(r"Box\s*\(\s*\d+(?:\.\d+)?\s*,", code):
@@ -202,12 +213,18 @@ class ParametricModifier:
                 code = re.sub(r"(bd\.Box\s*\(\s*[^,]+\s*,\s*)\d+(?:\.\d+)?", rf"\g<1>{val}", code)
                 code = re.sub(r"(Box\s*\(\s*[^,]+\s*,\s*)\d+(?:\.\d+)?", rf"\g<1>{val}", code)
 
-        # 4. Check for height / thickness / Z modifications
-        if ("height" in p or "thick" in p or "depth" in p) and nums:
-            val = nums[0]
+        # 4. Check for height / thickness / stronger / Z modifications (with or without explicit number)
+        if "height" in p or "thick" in p or "depth" in p or "stronger" in p:
+            if nums:
+                val = nums[0]
+            else:
+                m_thk = re.search(r"(?:thickness|height|base_thickness)\s*=\s*(\d+(?:\.\d+)?)", code)
+                cur_thk = float(m_thk.group(1)) if m_thk else 6.0
+                val = max(2.0, cur_thk - 2.0) if ("thinner" in p or "reduce" in p or "decrease" in p) else cur_thk + 4.0
             params["height_mm"] = val
-            if re.search(r"(?:height|thickness)\s*=\s*\d+(?:\.\d+)?", code):
-                code = re.sub(r"(?:height|thickness)\s*=\s*\d+(?:\.\d+)?", f"height = {val}", code)
+            params["thickness_mm"] = val
+            if re.search(r"(?:thickness|height|base_thickness)\s*=\s*\d+(?:\.\d+)?", code):
+                code = re.sub(r"((?:thickness|height|base_thickness)\s*=\s*)\d+(?:\.\d+)?", rf"\g<1>{val}", code, count=1)
             else:
                 code = re.sub(r"(bd\.Box\s*\(\s*[^,]+,\s*[^,]+,\s*)\d+(?:\.\d+)?", rf"\g<1>{val}", code)
                 code = re.sub(r"(Box\s*\(\s*[^,]+,\s*[^,]+,\s*)\d+(?:\.\d+)?", rf"\g<1>{val}", code)
@@ -222,9 +239,19 @@ class ParametricModifier:
             code = re.sub(r"(bd\.)?Cylinder\s*\(\s*\d+(?:\.\d+)?", rf"\g<1>Cylinder({r}", code)
             code = re.sub(r"(cyl_radius|cyl_r|shaft_r|shaft_radius)\s*=\s*\d+(?:\.\d+)?", rf"\g<1> = {r}", code)
 
-        # 6. Check for hole / drill additions or diameter modifications
-        if ("hole" in p or "drill" in p or "bore" in p) and nums:
-            count_match = re.search(r"\b(\d+)\s*(?:drills?|holes?|bores?)\b", p)
+        # 5b. Check for feature removal ("remove holes", "remove fillets", "remove slots")
+        if "remove" in p or "delete" in p:
+            if "hole" in p:
+                code = re.sub(r"\n\s*# Feature:[^\n]*Holes[\s\S]*?mode=bd\.Mode\.SUBTRACT\)\n?", "\n", code)
+            if "slot" in p:
+                code = re.sub(r"\n\s*# Feature:[^\n]*Slot[\s\S]*?mode=bd\.Mode\.SUBTRACT\)\n?", "\n", code)
+            if "fillet" in p or "round" in p:
+                code = re.sub(r"\n\s*# Feature:[^\n]*Fillet[\s\S]*?pass\n?", "\n", code)
+                code = re.sub(r"corner_radius\s*=\s*\d+(?:\.\d+)?", "corner_radius = 0.0", code)
+
+        # 6. Check for hole / drill additions or diameter modifications (even without explicit diameter)
+        elif "hole" in p or "drill" in p or "bore" in p:
+            count_match = re.search(r"\b(\d+)\s*(?:mounting\s+)?(?:drills?|holes?|bores?)\b", p)
             if count_match:
                 hole_count = int(count_match.group(1))
                 dia_match = re.search(r"(?:dia|diameter|of|size)\s*(?:of\s*)?(\d+(?:\.\d+)?)", p)
@@ -234,25 +261,38 @@ class ParametricModifier:
                     remaining = [n for n in nums if n != hole_count]
                     hole_dia = remaining[0] if remaining else 8.0
             else:
-                hole_dia = nums[0]
+                hole_dia = nums[0] if nums else 8.0
 
             hole_radius = hole_dia / 2.0
             params["hole_diameter_mm"] = hole_dia
 
-            # Check if this is an update to an existing hole
-            is_update = ("increase" in p or "change" in p or "reduce" in p or "modify" in p or "set" in p) and ("Circle" in code) and not ("add" in p or "insert" in p or "drill" in p)
+            # Check if this is an update to an existing hole ("make the central hole bigger")
+            is_update = ("increase" in p or "change" in p or "reduce" in p or "modify" in p or "set" in p or "bigger" in p or "larger" in p or "smaller" in p) and ("Circle" in code or "bore_diameter" in code) and not ("add" in p or "insert" in p or "drill" in p)
             if is_update:
+                if not nums:
+                    m_bd = re.search(r"(?:bore_diameter|hole_diameter)\s*=\s*(\d+(?:\.\d+)?)", code)
+                    if m_bd:
+                        cur_d = float(m_bd.group(1))
+                        hole_dia = max(3.0, cur_d - 4.0) if "smaller" in p else cur_d + 6.0
+                        hole_radius = hole_dia / 2.0
+                        params["hole_diameter_mm"] = hole_dia
+                        code = re.sub(r"((?:bore_diameter|hole_diameter)\s*=\s*)\d+(?:\.\d+)?", rf"\g<1>{hole_dia}", code)
+                    else:
+                        m_cr = re.search(r"Circle\s*\(\s*radius\s*=\s*(\d+(?:\.\d+)?)\s*\)", code)
+                        cur_r = float(m_cr.group(1)) if m_cr else 5.0
+                        hole_radius = max(1.5, cur_r - 2.0) if "smaller" in p else cur_r + 3.0
+                        params["hole_diameter_mm"] = hole_radius * 2.0
                 code = re.sub(r"Circle\s*\(\s*radius\s*=\s*\d+(?:\.\d+)?\s*\)", f"Circle(radius={hole_radius})", code)
                 code = re.sub(r"bd\.Circle\s*\(\s*radius\s*=\s*\d+(?:\.\d+)?\s*\)", f"bd.Circle(radius={hole_radius})", code)
                 code = re.sub(r"hole_radius\s*=\s*\d+(?:\.\d+)?", f"hole_radius = {hole_radius}", code)
                 code = re.sub(r"hole_r\s*=\s*\d+(?:\.\d+)?", f"hole_r = {hole_radius}", code)
             else:
                 # Add new hole/drill feature
-                l_match = re.search(r"(?:length|leg1)\s*=\s*(\d+(?:\.\d+)?)", code) or re.search(r"Box\s*\(\s*(\d+(?:\.\d+)?)\s*,", code)
-                w_match = re.search(r"width\s*=\s*(\d+(?:\.\d+)?)", code) or re.search(r"Box\s*\([^,]+,\s*(\d+(?:\.\d+)?)\s*,", code)
-                l_val = float(l_match.group(1)) if l_match else 100.0
-                w_val = float(w_match.group(1)) if w_match else 60.0
-                is_l_mount = "leg1" in code or "leg2" in code
+                l_match = re.search(r"(?:length|horizontal_length|base_length|leg1)\s*=\s*(\d+(?:\.\d+)?)", code) or re.search(r"Box\s*\(\s*(\d+(?:\.\d+)?)\s*,", code)
+                w_match = re.search(r"(?:width|base_width)\s*=\s*(\d+(?:\.\d+)?)", code) or re.search(r"Box\s*\([^,]+,\s*(\d+(?:\.\d+)?)\s*,", code)
+                l_val = float(l_match.group(1)) if l_match else 150.0
+                w_val = float(w_match.group(1)) if w_match else 100.0
+                is_l_mount = "leg1" in code or "leg2" in code or "horizontal_length" in code
                 cx = (l_val / 2.0) if is_l_mount else 0.0
 
                 is_4 = (count_match and hole_count == 4) or (bool(re.search(r"\b(?:4|four)\b", p)) and not bool(re.search(r"\b(?:4|four)\s*(?:mm|cm|in|m)\b", p))) or "corner" in p
@@ -260,7 +300,7 @@ class ParametricModifier:
 
                 if is_4:
                     dx = (l_val * 0.25) if is_l_mount else max(10.0, (l_val / 2.0) - 15.0)
-                    dy = max(10.0, (w_val / 2.0) - 12.0)
+                    dy = max(10.0, (w_val / 2.0) - 15.0)
                     params["hole_count"] = 4
                     hole_snippet = f"""
     # Feature: 4 Drilled Holes (Ø{hole_dia} mm)
@@ -293,9 +333,9 @@ class ParametricModifier:
                 else:
                     code += f"\n{hole_snippet}\nmodel = part.part\n"
 
-        # 7. Check for slot / slotted hole addition
-        if ("slot" in p or "slotted" in p) and nums:
-            slot_len = nums[0]
+        # 7. Check for slot / slotted hole addition (with or without explicit dims)
+        if "slot" in p or "slotted" in p:
+            slot_len = nums[0] if nums else 24.0
             slot_w = nums[1] if len(nums) > 1 else 8.0
             slot_cnt = 2 if ("two" in p or "2" in p) else (1 if ("one" in p or "1" in p) else 2)
             slot_locs = [(-35.0, 0, 0), (35.0, 0, 0)] if slot_cnt == 2 else [(0, 0, 0)]
@@ -314,9 +354,9 @@ class ParametricModifier:
             else:
                 code += f"\n{slot_snippet}\nmodel = part.part\n"
 
-        # 8. Check for fillet / round addition
-        if ("fillet" in p or "round" in p) and nums:
-            fillet_r = nums[0]
+        # 8. Check for fillet / round addition (with or without explicit radius)
+        if "fillet" in p or "round" in p or "stronger" in p:
+            fillet_r = nums[0] if nums else 3.0
             params["fillet_mm"] = fillet_r
             fillet_snippet = f"""
     # Feature: Corner Fillets ({fillet_r} mm)
@@ -430,6 +470,15 @@ class LLMClient:
             if mod_code and mod_code != prev_code and ("BuildPart" in mod_code or "bd." in mod_code):
                 logger.info(f"Applied instant parametric modification in <1ms for: '{prompt}'")
                 return mod_plan, mod_code
+
+        # FAST-PATH 2: Underspecified natural-language prompt (0 explicit dimensions) -> Mechanical Intent Engine
+        # (e.g. "Create a metal plate", "Make an L-shaped bracket", "Create a sprocket")
+        if is_new_design and len(ParametricModifier.parse_units_in_text(prompt)) == 0:
+            from app.intent_engine import intent_engine
+            intent_res = intent_engine.analyze(prompt)
+            if intent_res and intent_res.cad_plan and intent_res.cad_plan.python_script:
+                logger.info(f"Intent engine resolved '{intent_res.component_type}' with provisional defaults.")
+                return intent_res.cad_plan, intent_res.cad_plan.python_script
 
         if is_mod:
             sys_prompt = MODIFICATION_SYSTEM_PROMPT

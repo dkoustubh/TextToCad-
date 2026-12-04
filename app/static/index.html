@@ -199,6 +199,8 @@
               <span>Actions</span>
             </div>
             <div class="action-grid">
+              <button id="btnUndoVersion" class="btn-secondary" title="Undo last modification">↶ Undo</button>
+              <button id="btnRedoVersion" class="btn-secondary" title="Redo undone modification">↷ Redo</button>
               <button id="btnNewModel" class="btn-secondary">New Model</button>
               <button id="btnDuplicate" class="btn-secondary">Duplicate</button>
               <button id="btnRestoreVersion" class="btn-secondary">Restore</button>
@@ -254,6 +256,12 @@
             <button class="tool-btn helper-btn" data-helper="plane-xz">XZ</button>
             <button class="tool-btn helper-btn" data-helper="plane-yz">YZ</button>
             <button class="tool-btn helper-btn" data-helper="bbox">BBox</button>
+            <select id="materialPresetSelect" class="tool-btn" title="3D Material Appearance Preset" style="padding: 2px 6px;">
+              <option value="steel">Mat: Steel</option>
+              <option value="aluminum">Mat: Aluminum</option>
+              <option value="stainless">Mat: Stainless</option>
+              <option value="painted">Mat: Painted</option>
+            </select>
           </div>
 
           <div class="divider"></div>
@@ -311,20 +319,20 @@
         <div class="prompt-bar-container">
           <!-- Quick Engineering Shape Chips -->
           <div class="prompt-chips">
-            <span style="font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); margin-right: 4px; font-weight: 600;">ATS Shapes:</span>
-            <button class="chip-btn" data-prompt="M10 x 50mm hex bolt DIN 933">Hex Bolt M10x50</button>
-            <button class="chip-btn" data-prompt="M8 x 40mm socket head cap screw DIN 912">Socket Screw M8x40</button>
-            <button class="chip-btn" data-prompt="Heavy conveyor roller diameter 50mm length 400mm with 12mm shaft">Roller Ø50x400</button>
-            <button class="chip-btn" data-prompt="Involute spur gear 24 teeth module 2 face width 15mm bore 12mm">Spur Gear 24T M2</button>
-            <button class="chip-btn" data-prompt="Conveyor chain sprocket 18 teeth outer diameter 75mm thickness 10mm bore 16mm">Sprocket 18T</button>
-            <button class="chip-btn" data-prompt="Heavy duty reinforced L-bracket 80x80x50mm with triangular stiffener gusset">Gusseted L-Bracket</button>
-            <button class="chip-btn" data-prompt="Stepped drive shaft diameter 40mm length 200mm with keyway">Stepped Shaft</button>
-            <button class="chip-btn" data-prompt="Conveyor motor mount plate 180x140x12mm with tensioning slots and 60mm pilot bore">Motor Mount</button>
-            <button class="chip-btn" data-prompt="Photoelectric sensor mounting bracket 35x60x45mm with M18 barrel hole">Sensor Bracket</button>
-            <button class="chip-btn" data-prompt="UCP pillow block bearing housing 25mm bore">Pillow Block 25mm</button>
-            <button class="chip-btn" data-prompt="Conveyor ball transfer unit with 25mm ball">Ball Transfer Unit</button>
-            <button class="chip-btn" data-prompt="3D solid sphere diameter 40mm">Sphere Ø40</button>
-            <button class="chip-btn" data-prompt="Hollow pipe sleeve outer diameter 50mm length 100mm wall thickness 4mm">Pipe Sleeve Ø50</button>
+            <span style="font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); margin-right: 4px; font-weight: 600;">Quick CAD:</span>
+            <button class="chip-btn" data-prompt="Create an industrial metal mounting plate.">Mounting Plate</button>
+            <button class="chip-btn" data-prompt="Create an L-shaped mounting bracket.">L-Bracket</button>
+            <button class="chip-btn" data-prompt="Create a conveyor roller.">Conveyor Roller</button>
+            <button class="chip-btn" data-prompt="Create a sprocket.">Sprocket</button>
+            <button class="chip-btn" data-prompt="Create a bearing housing.">Bearing Housing</button>
+            <button class="chip-btn" data-prompt="Create a conveyor support frame.">Support Frame</button>
+            <button class="chip-btn" data-prompt="Design a sensor mounting bracket.">Sensor Bracket</button>
+            <span style="font-size: 10px; color: var(--border-color);">|</span>
+            <button class="chip-btn" data-prompt="Add four mounting holes.">+ 4 Holes</button>
+            <button class="chip-btn" data-prompt="Increase thickness to 10 mm.">Thick 10mm</button>
+            <button class="chip-btn" data-prompt="Round the edges.">Round Edges</button>
+            <button class="chip-btn" data-prompt="Add two slots.">+ 2 Slots</button>
+            <button class="chip-btn" data-prompt="Undo the last modification.">Undo</button>
           </div>
 
           <!-- Prompt Input Row -->
@@ -382,6 +390,13 @@
               <div class="section-title">Engineering Description</div>
               <div id="propExplanation" style="font-size: 11px; color: var(--text-secondary); background: var(--bg-card); padding: 8px; border-radius: 4px; border: 1px solid var(--border-color); line-height: 1.5;">
                 Awaiting CAD generation prompt...
+              </div>
+            </div>
+
+            <div class="panel-section">
+              <div class="section-title">AI Assumptions & Dimension Provenance</div>
+              <div id="propAssumptions" style="font-size: 10px; font-family: var(--font-mono); color: var(--text-muted); background: var(--bg-card); padding: 8px; border-radius: 4px; border: 1px solid var(--border-color); line-height: 1.5;">
+                No provisional assumptions recorded yet.
               </div>
             </div>
 

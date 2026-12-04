@@ -925,23 +925,58 @@ class CADWorkbench {
       document.getElementById('valAuditMessage').innerText = v.message || 'Verification complete.';
     }
 
-    // Populate Feature Tree
+    // Populate Feature Tree & AI Assumptions
     if (version.plan) {
       document.getElementById('propTargetTool').innerText = version.plan.tool || 'inventor.create_box';
+      const pParams = version.plan.parameters || {};
+      const assumptionsEl = document.getElementById('propAssumptions');
+      if (assumptionsEl) {
+        const specDims = pParams.specified_dimensions || {};
+        const assumpList = pParams.assumptions || [];
+        if (assumpList.length > 0 || Object.keys(specDims).length > 0) {
+          const specText = Object.keys(specDims).length
+            ? `<div><strong>User-Specified:</strong> ${Object.entries(specDims).map(([k, v]) => `${k}=${v}`).join(', ')}</div>`
+            : '<div><strong>User-Specified:</strong> None (provisional defaults used)</div>';
+          const assumpHtml = assumpList.map(a => `<div>• ${a}</div>`).join('');
+          assumptionsEl.innerHTML = specText + assumpHtml;
+        } else {
+          assumptionsEl.innerText = version.plan.explanation || 'Direct parametric specification.';
+        }
+      }
+
       const tree = document.getElementById('featureTreeList');
       tree.innerHTML = '';
 
-      // Base solid item
-      const baseItem = document.createElement('div');
-      baseItem.className = 'feature-item';
-      baseItem.innerHTML = `
-        <span style="display: flex; align-items: center; gap: 6px;">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
-          Base Solid (${version.plan.shape_type})
-        </span>
-        <span class="version-meta">${version.plan.length_mm || 100}x${version.plan.width_mm || 60}x${version.plan.height_mm || 20}</span>
-      `;
-      tree.appendChild(baseItem);
+      if (Array.isArray(pParams.feature_tree) && pParams.feature_tree.length > 0) {
+        pParams.feature_tree.forEach((ft) => {
+          const item = document.createElement('div');
+          item.className = 'feature-item';
+          item.innerHTML = `<span>${ft.name}</span><span class="version-meta">${ft.detail || ft.type || ''}</span>`;
+          tree.appendChild(item);
+          if (Array.isArray(ft.children)) {
+            ft.children.forEach((ch) => {
+              const sub = document.createElement('div');
+              sub.className = 'feature-item';
+              sub.style.paddingLeft = '18px';
+              sub.style.opacity = '0.85';
+              sub.innerHTML = `<span>└ ${ch}</span><span class="version-meta">Sub-feature</span>`;
+              tree.appendChild(sub);
+            });
+          }
+        });
+      } else {
+        // Base solid item
+        const baseItem = document.createElement('div');
+        baseItem.className = 'feature-item';
+        baseItem.innerHTML = `
+          <span style="display: flex; align-items: center; gap: 6px;">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+            Base Solid (${version.plan.shape_type})
+          </span>
+          <span class="version-meta">${version.plan.length_mm || 100}x${version.plan.width_mm || 60}x${version.plan.height_mm || 20}</span>
+        `;
+        tree.appendChild(baseItem);
+      }
 
       // Hole features
       if (version.plan.holes && version.plan.holes.length > 0) {
@@ -1822,4 +1857,45 @@ function initInventorAndDrawingPanels(wb) {
   const invTabBtn = document.querySelector('.tab-btn[data-tab="inventor"]');
   if (invTabBtn) invTabBtn.addEventListener('click', refreshInventorPanel);
   refreshInventorPanel();
+
+  // Undo / Redo Buttons
+  const handleUndoRedo = async (action) => {
+    const pid = wb.currentProject?.project_id;
+    if (!pid) return;
+    try {
+      const res = await fetch(`/api/projects/${pid}/${action}`, { method: 'POST' });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || `Nothing to ${action}`);
+      if (data.version) {
+        wb.selectVersion(data.version);
+        if (data.version.stl_url && wb.loadSTLFromUrl) {
+          await wb.loadSTLFromUrl(data.version.stl_url);
+        }
+        wb.showToast('Version History', `${action.toUpperCase()}: Restored ${data.version.version_label}`, 'success');
+      }
+    } catch (e) {
+      wb.showToast('Version History', e.message, 'info');
+    }
+  };
+  bindBtn('btnUndoVersion', () => handleUndoRedo('undo'));
+  bindBtn('btnRedoVersion', () => handleUndoRedo('redo'));
+
+  // Material Appearance Presets
+  const matSelect = document.getElementById('materialPresetSelect');
+  if (matSelect) {
+    matSelect.addEventListener('change', () => {
+      if (!wb.cadMaterial) return;
+      const presets = {
+        steel: { color: 0x64748b, metalness: 0.72, roughness: 0.35 },
+        aluminum: { color: 0xcbd5e1, metalness: 0.85, roughness: 0.22 },
+        stainless: { color: 0xe2e8f0, metalness: 0.92, roughness: 0.16 },
+        painted: { color: 0x2563eb, metalness: 0.20, roughness: 0.45 },
+      };
+      const p = presets[matSelect.value] || presets.steel;
+      wb.cadMaterial.color.setHex(p.color);
+      if ('metalness' in wb.cadMaterial) wb.cadMaterial.metalness = p.metalness;
+      if ('roughness' in wb.cadMaterial) wb.cadMaterial.roughness = p.roughness;
+      wb.cadMaterial.needsUpdate = true;
+    });
+  }
 }

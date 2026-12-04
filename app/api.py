@@ -186,6 +186,36 @@ async def generate_project_version(project_id: str, req: ChatRequest):
     workstation = req.workstation_ip or settings.DEFAULT_WORKSTATION_IP
     session_id = req.session_id or "global"
 
+    # Handle conversational Undo / Redo before running CAD generation
+    p_low = (req.prompt or "").lower().strip()
+    is_undo_cmd = p_low in ("undo", "undo last", "undo the last modification", "undo modification", "rollback") or p_low.startswith("undo ")
+    is_redo_cmd = p_low in ("redo", "redo last", "redo modification") or p_low.startswith("redo ")
+    if is_undo_cmd or is_redo_cmd:
+        restored = project_manager.undo_version(project_id) if is_undo_cmd else project_manager.redo_version(project_id)
+        if not restored:
+            raise HTTPException(status_code=400, detail="No version available to undo/redo")
+        action_word = "Undid last modification; restored" if is_undo_cmd else "Redid modification; restored"
+        return ChatResponse(
+            success=True,
+            tool=restored.plan.tool if restored.plan else "version.restore",
+            shape=restored.plan.shape_type if restored.plan else "restored",
+            parameters=restored.plan.parameters if restored.plan else {},
+            job_id=restored.job_id,
+            workstation_ip=workstation,
+            message=f"{action_word} {restored.version_label} ({restored.prompt}).",
+            project_id=project_id,
+            version_id=restored.version_id,
+            version_num=restored.version_num,
+            validation=restored.validation,
+            step_url=restored.step_url,
+            stl_url=restored.stl_url,
+            glb_url=restored.glb_url,
+            python_url=restored.python_url,
+            plan_url=restored.plan_url,
+            validation_url=restored.validation_url,
+            duration_ms=0.0,
+        )
+
     agent_router.acquire_lock(workstation, job_id)
     try:
         # Step 1: Planning
@@ -321,6 +351,38 @@ async def restore_project_version(project_id: str, version_label: str):
     if not v:
         raise HTTPException(status_code=404, detail="Could not restore version")
     return v
+
+
+@app.post("/api/projects/{project_id}/undo")
+async def undo_project_version(project_id: str):
+    v = project_manager.undo_version(project_id)
+    if not v:
+        raise HTTPException(status_code=400, detail="Nothing to undo")
+    return {"success": True, "project_id": project_id, "version": v.model_dump()}
+
+
+@app.post("/api/projects/{project_id}/redo")
+async def redo_project_version(project_id: str):
+    v = project_manager.redo_version(project_id)
+    if not v:
+        raise HTTPException(status_code=400, detail="Nothing to redo")
+    return {"success": True, "project_id": project_id, "version": v.model_dump()}
+
+
+@app.get("/api/components/library")
+async def get_component_library():
+    from component_library.catalog import list_supported_categories
+    return {"categories": list_supported_categories()}
+
+
+@app.post("/api/intent/analyze")
+async def analyze_mechanical_intent(data: Dict[str, Any]):
+    from app.intent_engine import intent_engine
+    prompt = data.get("prompt", "")
+    res = intent_engine.analyze(prompt)
+    if not res:
+        return {"recognized": False, "prompt": prompt}
+    return res.model_dump()
 
 @app.delete("/api/projects/{project_id}/versions/{version_label}")
 async def delete_project_version(project_id: str, version_label: str):
